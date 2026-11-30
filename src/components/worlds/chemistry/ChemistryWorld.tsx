@@ -1,0 +1,33 @@
+"use client";
+
+import { useState } from "react";
+import { WorldShell, type Activity } from "@/components/play/WorldShell";
+import type { AgeTier } from "@/lib/tiers";
+import type { Region } from "@/lib/regions";
+import { SunnyIce } from "./SunnyIce";
+import { KitchenAlchemy } from "./KitchenAlchemy";
+import { ReactionChamber } from "./ReactionChamber";
+import { EquationBalancer } from "./EquationBalancer";
+import { FlameLab } from "./FlameLab";
+import { PhLab } from "./PhLab";
+import { ReactionRace } from "./ReactionRace";
+import { MoleculeBuilder } from "./MoleculeBuilder";
+
+export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; region: Region; discoveries: string[] }) {
+  const [discovered, setDiscovered] = useState<Set<string>>(() => new Set(discoveries));
+  const onDiscover = (id: string) => setDiscovered((d) => (d.has(id) ? d : new Set(d).add(id)));
+  const chamber = (lens: AgeTier) => <ReactionChamber lens={lens} discovered={discovered} onDiscover={onDiscover} />;
+
+  const activities: Activity[] = [
+    { id: "sunny-ice", title: "Sunny Ice", emoji: "🧊", conceptId: "states-of-matter", lenses: ["sprouts"], render: () => <SunnyIce /> },
+    { id: "forge", title: "The Atomic Forge", emoji: "⚗️", conceptId: "chemical-bonding", lenses: ["builders"], render: ({ lens }) => chamber(lens) },
+    { id: "reactor", title: "Reaction Lab", emoji: "🔥", conceptId: "energy-changes", lenses: ["masters"], render: ({ lens }) => chamber(lens) },
+    { id: "kitchen", title: "Kitchen Alchemy", emoji: "🍋", conceptId: "kitchen-reactions", lenses: ["explorers", "builders"], render: () => <KitchenAlchemy /> },
+    { id: "ph", title: "pH Rainbow", emoji: "🌈", conceptId: "acids-bases-ph", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <PhLab lens={lens} /> },
+    { id: "flame", title: "Flames & Fireworks", emoji: "🎆", conceptId: "flame-tests", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <FlameLab lens={lens} /> },
+    { id: "race", title: "Reaction Race", emoji: "🏁", conceptId: "reaction-conditions", lenses: ["builders", "masters"], render: ({ lens }) => <ReactionRace lens={lens} /> },
+    { id: "molecules", title: "Molecule Builder", emoji: "🧬", conceptId: "molecular-shapes", lenses: ["masters"], render: () => <MoleculeBuilder /> },
+    { id: "balancer", title: "Equation Balancer", emoji: "⚖️", conceptId: "balancing-equations", lenses: ["masters"], render: () => <EquationBalancer /> },
+  ];
+  return <WorldShell world="chemistry" tier={tier} region={region} activities={activities} />;
+}

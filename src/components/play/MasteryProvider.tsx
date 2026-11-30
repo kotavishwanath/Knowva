@@ -1,0 +1,82 @@
+"use client";
+
+import { createContext, use, useCallback, useRef, useState, type ReactNode } from "react";
+import { celebrateConcept, type CelebrateResult } from "@/app/actions/progress";
+
+interface Toast extends CelebrateResult {
+  key: number;
+}
+
+interface MasteryContextValue {
+  /** Fire when the child reaches an activity's “Aha!” moment. Idempotent per session. */
+  celebrate: (conceptId: string) => void;
+  /** Show a lightweight custom toast (e.g. compound discovered). */
+  notify: (title: string, body?: string, xp?: number) => void;
+}
+
+const MasteryContext = createContext<MasteryContextValue | null>(null);
+
+export function useMastery(): MasteryContextValue {
+  const ctx = use(MasteryContext);
+  if (!ctx) throw new Error("useMastery must be used inside <MasteryProvider>");
+  return ctx;
+}
+
+export function MasteryProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const celebrated = useRef(new Set<string>());
+  const counter = useRef(0);
+
+  const push = useCallback((toast: Omit<Toast, "key">) => {
+    const key = ++counter.current;
+    setToasts((t) => [...t.slice(-2), { ...toast, key }]);
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), 7000);
+  }, []);
+
+  const celebrate = useCallback(
+    (conceptId: string) => {
+      if (celebrated.current.has(conceptId)) return;
+      celebrated.current.add(conceptId);
+      navigator.vibrate?.([30, 40, 60]);
+      celebrateConcept(conceptId)
+        .then((res) => {
+          if (res.ok) push(res);
+        })
+        .catch(() => celebrated.current.delete(conceptId));
+    },
+    [push],
+  );
+
+  const notify = useCallback(
+    (title: string, body?: string, xp = 0) => push({ ok: true, isNew: true, xp, title, bigIdea: body }),
+    [push],
+  );
+
+  return (
+    <MasteryContext value={{ celebrate, notify }}>
+      {children}
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.key} className="w-full max-w-md animate-pop rounded-3xl bg-ink p-5 text-white shadow-2xl">
+            <div className="flex items-start gap-3">
+              <span className="text-3xl" aria-hidden>{t.formula ? "💡" : "✨"}</span>
+              <div className="flex-1">
+                <p className="font-display text-lg font-semibold">
+                  {t.formula ? "Aha! " : ""}
+                  {t.title}
+                </p>
+                {t.bigIdea && <p className="text-sm text-white/80">{t.bigIdea}</p>}
+                {t.formula && (
+                  <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 font-mono text-sm">
+                    🔓 Formula unlocked: {t.formula}
+                  </p>
+                )}
+              </div>
+              {t.xp > 0 && <span className="chip bg-sun text-ink">+{t.xp} XP</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </MasteryContext>
+  );
+}
