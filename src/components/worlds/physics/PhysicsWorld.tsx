@@ -10,6 +10,11 @@ import { CircuitBuilder } from "./CircuitBuilder";
 import { Skatepark } from "./Skatepark";
 import { CarBraking } from "./CarBraking";
 import { EscapeVelocity } from "./EscapeVelocity";
+import { FloatSink } from "./FloatSink";
+import { ShadowLab } from "./ShadowLab";
+import { MagnetLab } from "./MagnetLab";
+import { PendulumLab } from "./PendulumLab";
+import { SoundWaves } from "./SoundWaves";
 import { TricksLab } from "@/components/play/TricksLab";
 import { PHYSICS_TRICKS } from "@/lib/physics-tricks";
 
@@ -25,6 +30,11 @@ export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }
     },
     { id: "drop", title: "Drop It!", emoji: "🪶", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <DropIt /> },
     { id: "tilt", title: "Tilt & Roll", emoji: "⚽", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <TiltRoll /> },
+    { id: "float", title: "Float or Sink", emoji: "🛁", conceptId: "floating-density", lenses: ["sprouts", "explorers", "builders"], render: ({ lens }) => <FloatSink lens={lens} /> },
+    { id: "shadows", title: "Shadow Puppets", emoji: "🔦", conceptId: "light-shadows", lenses: ["sprouts", "explorers"], render: ({ lens }) => <ShadowLab lens={lens} /> },
+    { id: "magnets", title: "Magnet Lab", emoji: "🧲", conceptId: "magnets", lenses: ["sprouts", "explorers"], render: ({ lens }) => <MagnetLab lens={lens} /> },
+    { id: "sound", title: "Sound Studio", emoji: "🎵", conceptId: "waves-sound", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <SoundWaves lens={lens} /> },
+    { id: "pendulum", title: "Pendulum Lab", emoji: "🕰️", conceptId: "pendulum", lenses: ["builders", "masters"], render: ({ lens }) => <PendulumLab lens={lens} /> },
     { id: "seesaw", title: "Seesaw Balance", emoji: "⚖️", conceptId: "balance-moments", lenses: ["explorers", "builders"], render: ({ lens }) => <Seesaw lens={lens} /> },
     { id: "skatepark", title: "Skatepark Energy", emoji: "🛹", conceptId: "energy-conversion", lenses: ["builders"], render: ({ lens }) => <Skatepark lens={lens} /> },
     { id: "braking", title: "Car Braking X-Ray", emoji: "🚗", conceptId: "forces-braking", lenses: ["masters"], render: () => <CarBraking /> },

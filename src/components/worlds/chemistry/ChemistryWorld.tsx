@@ -12,6 +12,11 @@ import { FlameLab } from "./FlameLab";
 import { PhLab } from "./PhLab";
 import { ReactionRace } from "./ReactionRace";
 import { MoleculeBuilder } from "./MoleculeBuilder";
+import { DissolveLab } from "./DissolveLab";
+import { WaterCycle } from "./WaterCycle";
+import { ParticleBox } from "./ParticleBox";
+import { AtomBuilder } from "./AtomBuilder";
+import { SeparationStation } from "./SeparationStation";
 import { TricksLab } from "@/components/play/TricksLab";
 import { CHEMISTRY_TRICKS } from "@/lib/chemistry-tricks";
 
@@ -30,6 +35,11 @@ export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; r
       render: ({ lens }) => <TricksLab lens={lens} tricks={CHEMISTRY_TRICKS} conceptId="chemistry-tricks" title="Chemistry tricks" />,
     },
     { id: "sunny-ice", title: "Sunny Ice", emoji: "🧊", conceptId: "states-of-matter", lenses: ["sprouts"], render: () => <SunnyIce /> },
+    { id: "dissolve", title: "Dissolve Detective", emoji: "🥄", conceptId: "dissolving", lenses: ["sprouts", "explorers"], render: ({ lens }) => <DissolveLab lens={lens} /> },
+    { id: "water-cycle", title: "Water Cycle Machine", emoji: "🌧️", conceptId: "water-cycle", lenses: ["sprouts", "explorers"], render: ({ lens }) => <WaterCycle lens={lens} /> },
+    { id: "particles", title: "Particle Box", emoji: "🫧", conceptId: "particle-model", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <ParticleBox lens={lens} /> },
+    { id: "separate", title: "Separation Station", emoji: "🫗", conceptId: "separating-mixtures", lenses: ["explorers", "builders"], render: ({ lens }) => <SeparationStation lens={lens} /> },
+    { id: "atoms", title: "Atom Builder", emoji: "⚛️", conceptId: "atomic-structure", lenses: ["builders", "masters"], render: ({ lens }) => <AtomBuilder lens={lens} /> },
     { id: "forge", title: "The Atomic Forge", emoji: "⚗️", conceptId: "chemical-bonding", lenses: ["builders"], render: ({ lens }) => chamber(lens) },
     { id: "reactor", title: "Reaction Lab", emoji: "🔥", conceptId: "energy-changes", lenses: ["masters"], render: ({ lens }) => chamber(lens) },
     { id: "kitchen", title: "Kitchen Alchemy", emoji: "🍋", conceptId: "kitchen-reactions", lenses: ["explorers", "builders"], render: () => <KitchenAlchemy /> },
