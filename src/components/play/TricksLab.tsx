@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AgeTier } from "@/lib/tiers";
-import { checkAnswer, randomQuestion, tricksFor, type Trick, type TrickQuestion, type TrickVisual } from "@/lib/tricks";
+import { checkAnswer, randomQuestion, tricksFor, type Trick, type TrickQuestion } from "@/lib/tricks";
 import { useMastery } from "@/components/play/MasteryProvider";
 import { useReportState } from "@/components/play/WorldShell";
 import { buzz, useSpeak } from "@/components/play/useSpeak";
+import { TrickVisualView } from "@/components/play/TrickVisual";
+import { TrickVideo } from "@/components/play/TrickVideo";
 
 const TO_MASTER = 5;
 const SPRINT_SECONDS = 60;
@@ -58,7 +60,7 @@ export function TricksLab({ lens, tricks: all, conceptId, title }: { lens: AgeTi
   if (!trick) return <p className="card p-6">No tricks for this lens yet.</p>;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="card space-y-3 p-4">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl font-semibold">🧠 {title}</h3>
@@ -108,7 +110,11 @@ function TrickCard({ trick, sprouts, onCorrect, progress }: { trick: Trick; spro
 
   return (
     <div className="space-y-5">
-      <section className="card space-y-4 p-5">
+      <section className="card grid gap-5 p-5 md:grid-cols-2">
+        <div className="md:sticky md:top-20 md:col-start-2 md:row-start-1 md:self-start">
+          <TrickVideo trick={trick} sprouts={sprouts} />
+        </div>
+        <div className="space-y-4 md:col-start-1 md:row-start-1">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-display text-2xl font-bold">
             <span aria-hidden>{trick.emoji}</span> {trick.title}
@@ -122,7 +128,7 @@ function TrickCard({ trick, sprouts, onCorrect, progress }: { trick: Trick; spro
 
         <div className="space-y-2">
           <p className="label">Watch it work · {trick.example.q}</p>
-          {trick.example.visual && <Visual v={trick.example.visual} />}
+          {trick.example.visual && <TrickVisualView v={trick.example.visual} />}
           <ol className="space-y-1.5">
             {trick.example.steps.slice(0, step + 1).map((s, i) => (
               <li key={s} className="flex animate-pop items-center gap-2 rounded-xl bg-cream px-3 py-2 font-semibold">
@@ -156,6 +162,7 @@ function TrickCard({ trick, sprouts, onCorrect, progress }: { trick: Trick; spro
             {showWhy && <p className="mt-2 animate-pop rounded-2xl bg-sky/10 p-3 text-sm">{trick.why}</p>}
           </div>
         )}
+        </div>
       </section>
 
       <Practice trick={trick} sprouts={sprouts} onCorrect={onCorrect} progress={progress} />
@@ -168,9 +175,15 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
   const [input, setInput] = useState("");
   const [result, setResult] = useState<null | boolean>(null);
   const [hint, setHint] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
   const speak = useSpeak();
+
+  useEffect(() => {
+    if (result !== null) nextRef.current?.focus();
+  }, [result]);
 
   function next() {
     const nq = trick.make();
@@ -178,8 +191,18 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
     setInput("");
     setResult(null);
     setHint(false);
+    setRevealed(false);
     if (sprouts) void speak(plain(nq.speak ?? nq.prompt));
     window.setTimeout(() => inputRef.current?.focus(), 30);
+  }
+
+  function reveal() {
+    if (!q || result !== null) return;
+    setRevealed(true);
+    setResult(false);
+    setStreak(0);
+    if (!q.choices) setInput(String(q.answer));
+    if (sprouts) void speak(`The answer is ${plain(q.answer)}.`);
   }
 
   function submit(value: string) {
@@ -213,7 +236,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
         <button type="button" onClick={next} className="btn btn-sun w-full">▶️ Try the trick</button>
       ) : (
         <div className="space-y-3">
-          {q.visual && <Visual v={q.visual} reveal={hint || result !== null} />}
+          {q.visual && <TrickVisualView v={q.visual} reveal={hint || result !== null} />}
           <div className="flex items-center justify-between gap-2">
             <p className={`font-display font-bold ${promptSize(q.prompt, sprouts ? "text-5xl" : "text-3xl", sprouts ? "text-3xl" : "text-2xl")}`}>{q.prompt}</p>
             {sprouts && (
@@ -260,16 +283,32 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
           )}
 
           {result === null && (
-            <button type="button" onClick={() => setHint(true)} className="text-sm font-semibold text-grape-ink underline">
-              💡 Use the trick (hint)
-            </button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" onClick={() => setHint(true)} className="text-sm font-semibold text-grape-ink underline">
+                💡 Use the trick (hint)
+              </button>
+              <button type="button" onClick={reveal} className="rounded-full bg-cream px-3 py-1 text-sm font-semibold hover:bg-sun/40">
+                👀 Show me the answer
+              </button>
+            </div>
           )}
           {hint && result === null && <p className="animate-pop rounded-2xl bg-grape/10 p-3 text-sm">{q.hint}</p>}
 
           {result !== null && (
-            <div className={`animate-pop rounded-2xl p-3 text-sm font-semibold ${result ? "bg-leaf/15 text-leaf-ink" : "bg-berry/10 text-berry"}`}>
-              {result ? "✅ Correct!" : `Not quite — it's ${q.answer}.`} <span className="font-normal text-ink">{result ? `📌 ${trick.rule}` : q.hint}</span>
-              <button type="button" onClick={next} className="ml-2 font-bold underline">Next →</button>
+            <div className={`animate-pop space-y-3 rounded-2xl p-3 text-sm font-semibold ${result ? "bg-leaf/15 text-leaf-ink" : revealed ? "bg-sky/10 text-sky-ink" : "bg-berry/10 text-berry"}`}>
+              <p>
+                {result ? "✅ Correct!" : revealed ? `👀 The answer is ${q.answer}.` : `Not quite — it's ${q.answer}.`}{" "}
+                <span className="font-normal text-ink">{result ? `📌 ${trick.rule}` : q.hint}</span>
+              </p>
+              {revealed && <p className="font-normal text-ink">No worries — watch the video again, then try the next one. You&apos;ve got this! 💪</p>}
+              <button
+                ref={nextRef}
+                type="button"
+                onClick={next}
+                className={`btn w-full sm:w-auto ${result ? "btn-sun kv-glow text-xl" : "btn-primary"}`}
+              >
+                Next question →
+              </button>
             </div>
           )}
         </div>
@@ -403,88 +442,6 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
         </>
       )}
       <p className="text-sm font-bold">Score: {score}</p>
-    </div>
-  );
-}
-
-function Visual({ v, reveal = true }: { v: TrickVisual; reveal?: boolean }) {
-  if (v.kind === "dots") {
-    return (
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-cream p-3" aria-hidden>
-        <span className="flex flex-wrap gap-1">{Array.from({ length: v.a }, (_, i) => <span key={i} className="size-6 rounded-full bg-sky" />)}</span>
-        <span className="text-2xl font-bold">+</span>
-        <span className="flex flex-wrap gap-1">{Array.from({ length: v.b }, (_, i) => <span key={i} className="size-6 rounded-full bg-sun" />)}</span>
-      </div>
-    );
-  }
-  if (v.kind === "ten-frame") {
-    const fill = 10 - v.a;
-    const rest = v.b - fill;
-    const frame = (cells: ("a" | "b" | null)[], key: string) => (
-      <div key={key} className="grid grid-cols-5 gap-1 rounded-xl border-2 border-ink/20 bg-paper p-1.5">
-        {cells.map((c, i) => (
-          <span key={i} className={`grid size-7 place-items-center rounded-md border border-ink/10 ${c === "a" ? "bg-sky" : c === "b" ? "bg-sun" : ""}`}>
-            {c && <span className="size-4 rounded-full bg-white/50" />}
-          </span>
-        ))}
-      </div>
-    );
-    const first = Array.from({ length: 10 }, (_, i) => (i < v.a ? "a" : i < v.a + fill ? "b" : null) as "a" | "b" | null);
-    const second = Array.from({ length: 10 }, (_, i) => (i < rest ? "b" : null) as "b" | null);
-    return (
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-cream p-3" aria-hidden>
-        {frame(first, "f1")}
-        {frame(second, "f2")}
-        <span className="text-sm font-semibold">= 10 + {reveal ? rest : "?"}</span>
-      </div>
-    );
-  }
-  if (v.kind === "fingers") {
-    return (
-      <div className="flex items-end justify-center gap-1.5 rounded-2xl bg-cream p-3" aria-hidden>
-        {Array.from({ length: 10 }, (_, i) => {
-          const folded = i + 1 === v.n;
-          return (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <span className={`w-5 rounded-t-full transition-all ${folded ? "h-5 bg-ink/20" : i + 1 < v.n ? "h-14 bg-sky" : "h-14 bg-sun"} ${i === 4 ? "mr-3" : ""}`} />
-              <span className="text-[10px] font-bold text-ink-soft">{i + 1}</span>
-            </div>
-          );
-        })}
-        <span className="ml-3 self-center font-mono text-lg font-bold">
-          {reveal ? (
-            <>
-              <span className="text-sky-ink">{v.n - 1}</span>
-              <span className="text-tangerine-ink">{10 - v.n}</span>
-            </>
-          ) : (
-            "??"
-          )}
-        </span>
-      </div>
-    );
-  }
-  if (v.kind === "dice") {
-    const spots = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][v.n - 1] ?? [];
-    return (
-      <div className="flex justify-center rounded-2xl bg-cream p-3" aria-hidden>
-        <div className="grid size-28 grid-cols-3 grid-rows-3 place-items-center rounded-2xl border-4 border-ink/80 bg-paper p-2 shadow-[0_4px_0_0_rgb(31_22_64/0.25)]">
-          {Array.from({ length: 9 }, (_, i) => (
-            <span key={i} className={`size-5 rounded-full ${spots.includes(i) ? "bg-ink" : ""}`} />
-          ))}
-        </div>
-      </div>
-    );
-  }
-  const t = Math.floor(v.n / 10);
-  const o = v.n % 10;
-  return (
-    <div className="flex items-center justify-center gap-2 rounded-2xl bg-cream p-3 font-mono text-3xl font-bold" aria-hidden>
-      <span className="rounded-xl bg-sky/30 px-3 py-1">{t}</span>
-      <span className="rounded-xl bg-sun/50 px-3 py-1 text-xl">
-        {t}+{o}
-      </span>
-      <span className="rounded-xl bg-sky/30 px-3 py-1">{o}</span>
     </div>
   );
 }
