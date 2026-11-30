@@ -11,11 +11,19 @@ import { ShapeHunt } from "./ShapeHunt";
 import { MirrorSymmetry } from "./MirrorSymmetry";
 import { LaserLab } from "./LaserLab";
 import { BridgeTrig } from "./BridgeTrig";
-import { MathsTricks } from "./MathsTricks";
+import { TricksLab } from "@/components/play/TricksLab";
+import { MATHS_TRICKS } from "@/lib/maths-tricks";
 
 export function MathsWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   const activities: Activity[] = [
-    { id: "tricks", title: "Speed Tricks", emoji: "🧠", conceptId: "mental-maths-tricks", lenses: ["sprouts", "explorers", "builders", "masters"], render: ({ lens }) => <MathsTricks lens={lens} /> },
+    {
+      id: "tricks",
+      title: "Speed Tricks",
+      emoji: "🧠",
+      conceptId: "mental-maths-tricks",
+      lenses: ["sprouts", "explorers", "builders", "masters"],
+      render: ({ lens }) => <TricksLab lens={lens} tricks={MATHS_TRICKS} conceptId="mental-maths-tricks" title="Speed tricks" />,
+    },
     { id: "blocks", title: "Number Blocks", emoji: "🧱", conceptId: "counting-composing", lenses: ["sprouts", "explorers"], render: () => <NumberBlocks /> },
     { id: "shapes", title: "Shape Hunt", emoji: "🔺", conceptId: "shapes-everyday", lenses: ["sprouts"], render: () => <ShapeHunt /> },
     { id: "pizza", title: "Pizza Party", emoji: "🍕", conceptId: "fractions-sharing", lenses: ["explorers", "builders"], render: ({ lens }) => <PizzaFractions lens={lens} /> },

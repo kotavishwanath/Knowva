@@ -12,6 +12,8 @@ import { FlameLab } from "./FlameLab";
 import { PhLab } from "./PhLab";
 import { ReactionRace } from "./ReactionRace";
 import { MoleculeBuilder } from "./MoleculeBuilder";
+import { TricksLab } from "@/components/play/TricksLab";
+import { CHEMISTRY_TRICKS } from "@/lib/chemistry-tricks";
 
 export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; region: Region; discoveries: string[] }) {
   const [discovered, setDiscovered] = useState<Set<string>>(() => new Set(discoveries));
@@ -19,6 +21,14 @@ export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; r
   const chamber = (lens: AgeTier) => <ReactionChamber lens={lens} discovered={discovered} onDiscover={onDiscover} />;
 
   const activities: Activity[] = [
+    {
+      id: "tricks",
+      title: "Memory Tricks",
+      emoji: "🧠",
+      conceptId: "chemistry-tricks",
+      lenses: ["sprouts", "explorers", "builders", "masters"],
+      render: ({ lens }) => <TricksLab lens={lens} tricks={CHEMISTRY_TRICKS} conceptId="chemistry-tricks" title="Chemistry tricks" />,
+    },
     { id: "sunny-ice", title: "Sunny Ice", emoji: "🧊", conceptId: "states-of-matter", lenses: ["sprouts"], render: () => <SunnyIce /> },
     { id: "forge", title: "The Atomic Forge", emoji: "⚗️", conceptId: "chemical-bonding", lenses: ["builders"], render: ({ lens }) => chamber(lens) },
     { id: "reactor", title: "Reaction Lab", emoji: "🔥", conceptId: "energy-changes", lenses: ["masters"], render: ({ lens }) => chamber(lens) },

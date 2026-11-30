@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AgeTier } from "@/lib/tiers";
-import { checkAnswer, randomQuestion, tricksFor, type Trick, type TrickQuestion, type TrickVisual } from "@/lib/maths-tricks";
+import { checkAnswer, randomQuestion, tricksFor, type Trick, type TrickQuestion, type TrickVisual } from "@/lib/tricks";
 import { useMastery } from "@/components/play/MasteryProvider";
 import { useReportState } from "@/components/play/WorldShell";
 import { buzz, useSpeak } from "@/components/play/useSpeak";
@@ -10,9 +10,24 @@ import { buzz, useSpeak } from "@/components/play/useSpeak";
 const TO_MASTER = 5;
 const SPRINT_SECONDS = 60;
 
-/** All ages: memorable mental-maths shortcuts — each with the “why”, a worked example and practice. */
-export function MathsTricks({ lens }: { lens: AgeTier }) {
-  const tricks = tricksFor(lens);
+/** Strip emoji so text-to-speech reads “Floats”, not “up arrow floats”. */
+const plain = (s: string | number) => String(s).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{20E3}]/gu, "").trim();
+
+function promptSize(prompt: string, short: string, medium: string) {
+  return prompt.length <= 12 ? short : prompt.length <= 28 ? medium : "text-xl";
+}
+
+function choiceLayout(choices: string[], sprouts: boolean) {
+  const longest = Math.max(...choices.map((c) => c.length));
+  const cols = choices.length === 2 ? "grid-cols-2" : choices.length === 3 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4";
+  if (longest > 14) return { grid: "grid-cols-1 sm:grid-cols-2", text: "px-3 text-base" };
+  if (longest > 4) return { grid: choices.length === 4 ? "grid-cols-2" : cols, text: sprouts ? "text-2xl" : "text-lg" };
+  return { grid: cols, text: sprouts ? "text-4xl" : "text-xl" };
+}
+
+/** Memorable shortcuts for any world — each with the “why”, a worked example, practice and a 60-second sprint. */
+export function TricksLab({ lens, tricks: all, conceptId, title }: { lens: AgeTier; tricks: readonly Trick[]; conceptId: string; title: string }) {
+  const tricks = tricksFor(all, lens);
   const [selectedId, setSelectedId] = useState(tricks[0]?.id);
   const [stats, setStats] = useState<Record<string, number>>({});
   const [sprint, setSprint] = useState(false);
@@ -24,9 +39,9 @@ export function MathsTricks({ lens }: { lens: AgeTier }) {
 
   useEffect(() => {
     report(
-      `Speed tricks (${lens}). ${sprint ? "Doing a 60-second sprint." : `Studying the "${trick?.title}" trick: ${trick?.rule}`} Tricks mastered: ${masteredCount}/${tricks.length}.`,
+      `${title} (${lens}). ${sprint ? "Doing a 60-second sprint." : `Studying the "${trick?.title}" trick: ${trick?.rule}`} Tricks mastered: ${masteredCount}/${tricks.length}.`,
     );
-  }, [lens, sprint, trick, masteredCount, tricks.length, report]);
+  }, [title, lens, sprint, trick, masteredCount, tricks.length, report]);
 
   function recordCorrect(id: string) {
     const next = (stats[id] ?? 0) + 1;
@@ -36,7 +51,7 @@ export function MathsTricks({ lens }: { lens: AgeTier }) {
       const t = tricks.find((x) => x.id === id);
       notify(`⭐ Trick mastered: ${t?.title}`, t?.rule);
       const count = tricks.filter((x) => (updated[x.id] ?? 0) >= TO_MASTER).length;
-      if (count >= Math.min(3, tricks.length)) celebrate("mental-maths-tricks");
+      if (count >= Math.min(3, tricks.length)) celebrate(conceptId);
     }
   }
 
@@ -46,10 +61,10 @@ export function MathsTricks({ lens }: { lens: AgeTier }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <aside className="card space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl font-semibold">🧠 Speed tricks</h3>
+          <h3 className="font-display text-xl font-semibold">🧠 {title}</h3>
           <span className="chip bg-sun/40 text-xs">⭐ {masteredCount}/{tricks.length}</span>
         </div>
-        <ul className="space-y-1.5">
+        <ul className="space-y-1.5 lg:max-h-[36rem] lg:overflow-y-auto lg:pr-1">
           {tricks.map((t) => {
             const n = stats[t.id] ?? 0;
             return (
@@ -78,7 +93,7 @@ export function MathsTricks({ lens }: { lens: AgeTier }) {
       </aside>
 
       {sprint ? (
-        <Sprint tricks={tricks} onCorrect={recordCorrect} onDone={(score) => score >= 10 && celebrate("mental-maths-tricks")} />
+        <Sprint tricks={tricks} onCorrect={recordCorrect} onDone={(score) => score >= 10 && celebrate(conceptId)} />
       ) : (
         <TrickCard key={`${lens}:${trick.id}`} trick={trick} sprouts={sprouts} onCorrect={() => recordCorrect(trick.id)} progress={stats[trick.id] ?? 0} />
       )}
@@ -163,7 +178,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
     setInput("");
     setResult(null);
     setHint(false);
-    if (sprouts) void speak(nq.speak ?? nq.prompt);
+    if (sprouts) void speak(plain(nq.speak ?? nq.prompt));
     window.setTimeout(() => inputRef.current?.focus(), 30);
   }
 
@@ -180,7 +195,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
     } else {
       buzz(80);
       setStreak(0);
-      if (sprouts) void speak(`Good try! It's ${q.answer}.`);
+      if (sprouts) void speak(`Good try! It's ${plain(q.answer)}.`);
     }
   }
 
@@ -200,21 +215,21 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
         <div className="space-y-3">
           {q.visual && <Visual v={q.visual} reveal={hint || result !== null} />}
           <div className="flex items-center justify-between gap-2">
-            <p className={`font-display font-bold ${sprouts ? "text-5xl" : "text-3xl"}`}>{q.prompt}</p>
+            <p className={`font-display font-bold ${promptSize(q.prompt, sprouts ? "text-5xl" : "text-3xl", sprouts ? "text-3xl" : "text-2xl")}`}>{q.prompt}</p>
             {sprouts && (
-              <button type="button" onClick={() => void speak(q.speak ?? q.prompt)} className="text-3xl" aria-label="Hear the question">🔊</button>
+              <button type="button" onClick={() => void speak(plain(q.speak ?? q.prompt))} className="text-3xl" aria-label="Hear the question">🔊</button>
             )}
           </div>
 
           {q.choices ? (
-            <div className={`grid gap-2 ${q.choices.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
-              {q.choices.map((c) => (
+            <div className={`grid gap-2 ${choiceLayout(q.choices, sprouts).grid}`}>
+              {q.choices.map((c, _i, choices) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => submit(c)}
                   disabled={result !== null}
-                  className={`rounded-2xl py-3 font-display font-bold transition ${sprouts ? "text-4xl" : "text-xl"} ${
+                  className={`rounded-2xl py-3 font-display font-bold transition ${choiceLayout(choices, sprouts).text} ${
                     result === null ? "bg-cream hover:bg-sun/40" : c === q.answer ? "bg-leaf text-white" : input === c ? "bg-berry/20" : "bg-cream opacity-60"
                   }`}
                 >
@@ -253,7 +268,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
 
           {result !== null && (
             <div className={`animate-pop rounded-2xl p-3 text-sm font-semibold ${result ? "bg-leaf/15 text-leaf-ink" : "bg-berry/10 text-berry"}`}>
-              {result ? "✅ Correct!" : `Not quite — it's ${q.answer}.`} <span className="font-normal text-ink">{q.hint}</span>
+              {result ? "✅ Correct!" : `Not quite — it's ${q.answer}.`} <span className="font-normal text-ink">{result ? `📌 ${trick.rule}` : q.hint}</span>
               <button type="button" onClick={next} className="ml-2 font-bold underline">Next →</button>
             </div>
           )}
@@ -364,11 +379,11 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
       </div>
       {current && (
         <>
-          <p className="font-display text-4xl font-bold">{current.q.prompt}</p>
+          <p className={`font-display font-bold ${promptSize(current.q.prompt, "text-4xl", "text-2xl")}`}>{current.q.prompt}</p>
           {current.q.choices ? (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {current.q.choices.map((c) => (
-                <button key={c} type="button" onClick={() => answer(c)} className="rounded-2xl bg-cream py-3 font-display text-xl font-bold hover:bg-sun/40">
+            <div className={`grid gap-2 ${choiceLayout(current.q.choices, false).grid}`}>
+              {current.q.choices.map((c, _i, choices) => (
+                <button key={c} type="button" onClick={() => answer(c)} className={`rounded-2xl bg-cream py-3 font-display font-bold hover:bg-sun/40 ${choiceLayout(choices, false).text}`}>
                   {c}
                 </button>
               ))}
@@ -446,6 +461,18 @@ function Visual({ v, reveal = true }: { v: TrickVisual; reveal?: boolean }) {
             "??"
           )}
         </span>
+      </div>
+    );
+  }
+  if (v.kind === "dice") {
+    const spots = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][v.n - 1] ?? [];
+    return (
+      <div className="flex justify-center rounded-2xl bg-cream p-3" aria-hidden>
+        <div className="grid size-28 grid-cols-3 grid-rows-3 place-items-center rounded-2xl border-4 border-ink/80 bg-paper p-2 shadow-[0_4px_0_0_rgb(31_22_64/0.25)]">
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} className={`size-5 rounded-full ${spots.includes(i) ? "bg-ink" : ""}`} />
+          ))}
+        </div>
       </div>
     );
   }

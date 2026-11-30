@@ -307,6 +307,31 @@ export const CONCEPTS = [
       { q: "Water is bent because…", options: ["Oxygen's two lone pairs push the bonds together", "Hydrogen is heavy", "It's an ionic bond"], answer: 0, why: "Lone pairs repel more strongly — about 104.5°." },
     ],
   }),
+  C({
+    id: "chemistry-tricks",
+    world: "chemistry",
+    title: "Memory Tricks (Chemistry)",
+    bigIdea: "A good memory trick is a shortcut to the idea — OIL RIG works because electrons really do move.",
+    tiers: ["sprouts", "explorers", "builders", "masters"],
+    formula: "OIL RIG · PANIC · MASH · HOFBrINCl · n = m ÷ Mr",
+    hints: [
+      "Which memory sentence fits this? Say it out loud.",
+      "Can you explain WHY the trick works, not just what it says?",
+      "Try the trick on an example you already know the answer to.",
+    ],
+    keywords: ["mnemonic", "electrons", "oxidation", "reduction", "anode", "cathode", "charge", "acid", "alkali", "why it works"],
+    standards: {
+      UK: ["KS1–KS2 Science · States of matter & changes of materials", "KS3 Chemistry · Periodic table & pure substances", "GCSE Chemistry · Redox, electrolysis & amount of substance"],
+      US: ["NGSS 2-PS1-4 · Reversible & irreversible changes", "NGSS MS-PS1-2 · Properties before & after reactions", "NGSS HS-PS1-1 · Periodic patterns of outer electrons"],
+      AU: ["ACARA Years 1–6 · Materials & changes of state", "ACARA Years 8–10 · Atoms, compounds & chemical reactions"],
+      IN: ["NCERT Classes 6–8 Science · Changes around us, acids & bases", "CBSE Classes 9–10 Science · Atoms & molecules, metals, redox"],
+    },
+    review: [
+      { q: "OIL RIG: oxidation is…", options: ["Loss of electrons", "Gain of electrons", "Gain of oxygen only"], answer: 0, why: "Oxidation Is Loss, Reduction Is Gain." },
+      { q: "PANIC: the cathode is…", options: ["Negative", "Positive"], answer: 0, why: "Positive Anode, Negative Is Cathode." },
+      { q: "Zinc + hydrochloric acid → …", options: ["Zinc chloride + hydrogen", "Zinc sulfate + hydrogen", "Zinc oxide + water"], answer: 0, why: "MASH — and hydrochloric acid makes chlorides." },
+    ],
+  }),
 
   // ───────────────────────────── Physics ─────────────────────────────
   C({
@@ -457,6 +482,31 @@ export const CONCEPTS = [
       { q: "Earth's escape velocity is about…", options: ["11.2 km/s", "1.1 km/s", "112 km/s"], answer: 0, why: "√(2GM/r) with Earth's M and r." },
       { q: "v_escape ÷ v_orbit =", options: ["√2", "2", "1"], answer: 0, why: "Compare √(2GM/r) with √(GM/r)." },
       { q: "A smaller, lighter planet has an escape speed that is…", options: ["Lower", "Higher"], answer: 0, why: "Less mass means weaker gravity." },
+    ],
+  }),
+  C({
+    id: "physics-tricks",
+    world: "physics",
+    title: "Memory Tricks (Physics)",
+    bigIdea: "The best shortcuts come from the physics itself — sound is slow, so counting seconds tells you how far away the storm is.",
+    tiers: ["sprouts", "explorers", "builders", "masters"],
+    formula: "ROY G BIV · D = S × T · V = IR · P = I²R · KE ∝ v²",
+    hints: [
+      "Which memory sentence or triangle fits this question?",
+      "Cover up the thing you want — what's left?",
+      "Why does the trick work? Try it on numbers you already know.",
+    ],
+    keywords: ["mnemonic", "triangle", "speed", "distance", "time", "voltage", "current", "resistance", "squared", "why it works"],
+    standards: {
+      UK: ["KS1–KS2 Science · Forces, magnets, light, electricity & space", "KS3 Physics · Motion, forces & electricity", "GCSE Physics · Equations of motion, waves & radioactivity"],
+      US: ["NGSS K-PS2-1 · Pushes & pulls", "NGSS 3-PS2-3 · Magnetic interactions", "NGSS MS-PS4-2 · Waves & light", "NGSS HS-PS2-1 · Motion & forces"],
+      AU: ["ACARA Years F–4 · Pushes, pulls & magnets", "ACARA Years 7–10 · Forces, energy, waves & motion"],
+      IN: ["NCERT Classes 6–8 Science · Motion, light, electricity & magnets", "CBSE Classes 9–10 Science · Motion, electricity & magnetic effects"],
+    },
+    review: [
+      { q: "Flash to boom: 12 seconds. The storm is about…", options: ["4 km away", "12 km away", "36 km away"], answer: 0, why: "Sound travels about 1 km every 3 seconds." },
+      { q: "Very Intelligent Rabbit: V = …", options: ["I × R", "I ÷ R", "R ÷ I"], answer: 0, why: "Voltage = current × resistance." },
+      { q: "Double the speed → kinetic energy × …", options: ["4", "2", "8"], answer: 0, why: "KE = ½mv², and 2² = 4." },
     ],
   }),
 

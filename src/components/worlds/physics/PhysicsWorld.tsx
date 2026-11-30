@@ -10,9 +10,19 @@ import { CircuitBuilder } from "./CircuitBuilder";
 import { Skatepark } from "./Skatepark";
 import { CarBraking } from "./CarBraking";
 import { EscapeVelocity } from "./EscapeVelocity";
+import { TricksLab } from "@/components/play/TricksLab";
+import { PHYSICS_TRICKS } from "@/lib/physics-tricks";
 
 export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   const activities: Activity[] = [
+    {
+      id: "tricks",
+      title: "Memory Tricks",
+      emoji: "🧠",
+      conceptId: "physics-tricks",
+      lenses: ["sprouts", "explorers", "builders", "masters"],
+      render: ({ lens }) => <TricksLab lens={lens} tricks={PHYSICS_TRICKS} conceptId="physics-tricks" title="Physics tricks" />,
+    },
     { id: "drop", title: "Drop It!", emoji: "🪶", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <DropIt /> },
     { id: "tilt", title: "Tilt & Roll", emoji: "⚽", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <TiltRoll /> },
     { id: "seesaw", title: "Seesaw Balance", emoji: "⚖️", conceptId: "balance-moments", lenses: ["explorers", "builders"], render: ({ lens }) => <Seesaw lens={lens} /> },
