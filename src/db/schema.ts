@@ -15,6 +15,7 @@ import {
 // Relative imports keep drizzle-kit happy (it doesn't resolve tsconfig path aliases).
 import { AGE_TIERS } from "../lib/tiers";
 import { REGIONS } from "../lib/regions";
+import type { LanguageState } from "../lib/languages";
 
 export const ageTierEnum = pgEnum("age_tier", AGE_TIERS);
 export const regionEnum = pgEnum("region", REGIONS);
@@ -30,6 +31,8 @@ export const learners = pgTable("learners", {
   tier: ageTierEnum("tier").notNull(),
   region: regionEnum("region").notNull(),
   xp: integer("xp").notNull().default(0),
+  /** Language Quest: learning language, streak and per-word spaced-repetition progress. */
+  languageProgress: jsonb("language_progress").$type<LanguageState>(),
   createdAt: createdAt(),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
 });

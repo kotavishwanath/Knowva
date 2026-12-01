@@ -69,7 +69,7 @@ async function Hub() {
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Booster href="/play/review" emoji="⏰" title="Daily 60" badge={reviews.length > 0 ? `${reviews.length} due` : undefined}>
             Quick puzzles on things you learned 3, 14 and 30 days ago.
           </Booster>
@@ -78,6 +78,9 @@ async function Hub() {
           </Booster>
           <Booster href="/play/snap" emoji="📸" title="Snap & Ask">
             Photograph something at home and discover the science inside.
+          </Booster>
+          <Booster href="/play/teach/languages" emoji="🗣️" title="Language Quest">
+            Learn German, Spanish, Italian or English words for everything you play with.
           </Booster>
         </div>
         <aside className="card p-5">

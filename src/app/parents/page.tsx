@@ -5,7 +5,8 @@ import { connection } from "next/server";
 import { Logo } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { getProfile } from "@/lib/session";
-import { getLearnerXp, listMastery } from "@/lib/progress";
+import { getLanguageState, getLearnerXp, listMastery } from "@/lib/progress";
+import { LANGS, LANG_INFO, emptyLanguageState, learnedCount } from "@/lib/languages";
 import { safe } from "@/lib/safe";
 import { CONCEPTS, WORLD_INFO, type Concept } from "@/lib/curriculum";
 import { REGION_INFO } from "@/lib/regions";
@@ -43,9 +44,13 @@ export default function ParentsPage() {
 async function Dashboard() {
   const profile = await getProfile();
   await connection();
-  const [mastery, xp] = profile
-    ? await Promise.all([safe(listMastery(profile.id), [], "mastery"), safe(getLearnerXp(profile.id), 0, "xp")])
-    : [[], 0];
+  const [mastery, xp, languages] = profile
+    ? await Promise.all([
+        safe(listMastery(profile.id), [], "mastery"),
+        safe(getLearnerXp(profile.id), 0, "xp"),
+        safe(getLanguageState(profile.id), emptyLanguageState(), "languages"),
+      ])
+    : [[], 0, emptyLanguageState()];
 
   const status: Record<string, ConceptStatus> = {};
   for (const m of mastery) {
@@ -93,6 +98,28 @@ async function Dashboard() {
           initialRegion={profile?.region ?? "UK"}
         />
       </section>
+
+      {profile && (
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold">🗣️ Languages</h2>
+          <p className="text-sm text-ink-soft">
+            Words learned in Language Quest (each comes back after 1, 3, 7, 14 and 30 days).{" "}
+            {languages.streak.count > 0 && <>Current streak: 🔥 {languages.streak.count} day{languages.streak.count > 1 ? "s" : ""}.</>}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {LANGS.map((l) => {
+              const p = languages.langs[l];
+              return (
+                <div key={l} className="card p-4">
+                  <p className="label">{LANG_INFO[l].flag} {LANG_INFO[l].name}</p>
+                  <p className="mt-1 font-display text-2xl font-bold">{learnedCount(p)} words</p>
+                  <p className="text-xs text-ink-soft">{p ? `${p.lessons} lesson${p.lessons === 1 ? "" : "s"} · ${p.xp} XP` : "Not started yet"}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {profile && (
         <section className="card space-y-3 border-berry/30 p-5">

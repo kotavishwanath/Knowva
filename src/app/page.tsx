@@ -68,6 +68,11 @@ const FAQ = [
 
 const BOOSTERS = [
   {
+    emoji: "🗣️",
+    title: "Language Quest",
+    text: "Every topic comes with words in German, Spanish, Italian and English — hear them spoken, then play short Duolingo-style lessons with Bloop.",
+  },
+  {
     emoji: "👾",
     title: "Teach Your AI Pet",
     text: "Prove mastery by explaining it to Bloop, a confused alien. Teaching locks in ~90% retention.",
@@ -210,7 +215,7 @@ export default function HomePage() {
         {/* Boosters */}
         <section className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="font-display text-4xl font-bold">Learning that sticks</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {BOOSTERS.map((b) => (
               <Pillar key={b.title} emoji={b.emoji} title={b.title}>{b.text}</Pillar>
             ))}

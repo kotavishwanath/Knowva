@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { LearnerProfile } from "./session";
+import type { LanguageState } from "./languages";
 
 /**
  * Local progress store used when no Postgres database is configured (demo / local mode).
@@ -41,6 +42,7 @@ export interface LocalLearner {
   reviews: LocalReview[];
   discoveries: Record<string, string>;
   teach: { conceptId: string; score: number; feedback: string; createdAt: string }[];
+  languages?: LanguageState;
 }
 
 export interface LocalData {

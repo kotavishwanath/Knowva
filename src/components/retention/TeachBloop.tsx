@@ -9,6 +9,7 @@ import type { AgeTier } from "@/lib/tiers";
 import { useMastery } from "@/components/play/MasteryProvider";
 import { useDictation } from "@/components/play/useDictation";
 import { useSpeak } from "@/components/play/useSpeak";
+import { WordSpark } from "@/components/play/WordSpark";
 
 interface Option {
   id: string;
@@ -153,6 +154,7 @@ function Lesson({ tier, concept, onBack }: { tier: AgeTier; concept: Option; onB
             <p className="rounded-2xl bg-cream p-3 text-sm">💭 {grade.gap}</p>
           </div>
         )}
+        <WordSpark conceptId={concept.id} world={concept.world} sprouts={tier === "sprouts"} />
       </aside>
     </div>
   );

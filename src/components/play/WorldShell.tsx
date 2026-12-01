@@ -6,6 +6,7 @@ import { WORLD_INFO, getConcept, type World } from "@/lib/curriculum";
 import type { Region } from "@/lib/regions";
 import { centerInRow } from "@/lib/scroll";
 import { NovaChat } from "./NovaChat";
+import { WordSpark } from "./WordSpark";
 
 export interface ActivityProps {
   lens: AgeTier;
@@ -124,6 +125,7 @@ function WorldShellInner({ world, tier, region, activities }: WorldShellProps) {
           <NovaContext value={report}>
             <div key={`${active.id}:${lens}`}>{active.render({ lens, region })}</div>
           </NovaContext>
+          <WordSpark key={active.conceptId} conceptId={active.conceptId} world={world} sprouts={lens === "sprouts"} className="mt-4 sm:mt-6" />
           <NovaChat conceptId={active.conceptId} tier={lens} getContext={() => stateRef.current} />
         </section>
       ) : (

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { dailyReviews, discoveries, learners, mastery, teachSessions, type MasteryRow } from "@/db/schema";
 import { addLeaderboardXp } from "./kv";
 import { readLocal, updateLocal, upsertLearner, type LocalData, type LocalLearner } from "./local-store";
+import { emptyLanguageState, type LanguageState } from "./languages";
 import type { LearnerProfile } from "./session";
 import {
   LOCKED_IN_STAGE,
@@ -250,6 +251,31 @@ export async function completeReview(learnerId: string, conceptId: string, corre
       .where(and(eq(dailyReviews.learnerId, learnerId), eq(dailyReviews.conceptId, conceptId), eq(dailyReviews.dueOn, isoDate(now)))),
   ]);
   return { stage, lockedIn: stage >= LOCKED_IN_STAGE };
+}
+
+/** Language Quest progress (learning language, streak, per-word spaced repetition). */
+export async function getLanguageState(learnerId: string): Promise<LanguageState> {
+  if (!db) return (await readLocal()).learners[learnerId]?.languages ?? emptyLanguageState();
+  const [row] = await db.select({ lp: learners.languageProgress }).from(learners).where(eq(learners.id, learnerId));
+  return row?.lp ?? emptyLanguageState();
+}
+
+/** Read-modify-write of a learner's language progress. `fn` may mutate the state it is given. */
+export async function updateLanguageState(profile: LearnerProfile, fn: (s: LanguageState) => void): Promise<LanguageState> {
+  if (!db) {
+    return updateLocal((d) => {
+      const learner = upsertLearner(d, profile);
+      const state = learner.languages ?? emptyLanguageState();
+      fn(state);
+      learner.languages = state;
+      return state;
+    });
+  }
+  await ensureLearnerRow(profile);
+  const state = structuredClone(await getLanguageState(profile.id));
+  fn(state);
+  await db.update(learners).set({ languageProgress: state }).where(eq(learners.id, profile.id));
+  return state;
 }
 
 /** Saves a learner's lens / region change. */
