@@ -25,6 +25,10 @@ npm run dev
 
 Without any keys the app runs in **demo mode**: Nova uses scripted Socratic hints, narration uses the browser's voice, rate limits are in-memory, and progress (XP, mastered concepts, reviews, discoveries) is saved to `.knowva/progress.json` on this machine (set `KNOWVA_DATA_DIR` to change the folder). Add `DATABASE_URL` for real multi-device persistence.
 
+### AI (Nova chat, Snap & Ask photo analysis, Bloop)
+
+Add a free `GROQ_API_KEY` from [console.groq.com/keys](https://console.groq.com/keys) to `.env.local` and restart `npm run dev` — Snap & Ask then identifies photos and answers questions. Optionally add `OPENAI_API_KEY` as a backup: providers are tried in order (Groq → OpenAI → Gemini) and a busy or failing one hands over to the next. In Groq's *Data Controls*, turn on **Zero Data Retention** — children's photos then aren't kept. Note the Gemini API terms don't allow apps used by under-18s.
+
 ### Database
 
 ```bash
