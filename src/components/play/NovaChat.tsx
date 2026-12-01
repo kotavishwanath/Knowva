@@ -75,7 +75,7 @@ export function NovaChat({ conceptId, tier, getContext, endpoint = "/api/nova", 
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 right-5 z-40 grid size-16 place-items-center rounded-full bg-grape text-3xl text-white shadow-[0_6px_0_0_var(--color-grape-ink)] transition hover:scale-105"
+        className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 size-14 place-items-center rounded-full bg-grape text-3xl text-white shadow-[0_6px_0_0_var(--color-grape-ink)] transition hover:scale-105 lg:bottom-5 lg:right-5 lg:grid lg:size-16 ${open ? "hidden" : "grid"}`}
         aria-expanded={open}
         aria-label={open ? `Close ${title}` : `Ask ${title} for a hint`}
       >
@@ -84,21 +84,24 @@ export function NovaChat({ conceptId, tier, getContext, endpoint = "/api/nova", 
 
       {open && (
         <section
-          className="fixed bottom-24 right-4 z-40 flex h-[min(560px,70vh)] w-[min(400px,calc(100vw-2rem))] animate-pop flex-col overflow-hidden rounded-3xl border-2 border-ink/10 bg-paper shadow-2xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] animate-pop flex-col overflow-hidden rounded-t-3xl border-2 border-ink/10 bg-paper shadow-2xl sm:inset-x-auto sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:right-4 sm:h-[min(560px,70vh)] sm:w-[400px] sm:rounded-3xl lg:bottom-24"
           aria-label={`${title} chat`}
         >
           <header className="flex items-center gap-3 bg-grape px-5 py-3 text-white">
             <span className="text-2xl" aria-hidden>{avatar}</span>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <p className="font-display text-lg font-semibold">{title}</p>
               <p className="text-xs text-white/80">I ask questions instead of giving answers 😉</p>
             </div>
             {messages.length > 0 && (
-              <button type="button" className="text-xs underline" onClick={() => setMessages([])}>Clear</button>
+              <button type="button" className="text-xs underline" style={{ minHeight: 0 }} onClick={() => setMessages([])}>Clear</button>
             )}
+            <button type="button" onClick={() => setOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 text-lg hover:bg-white/25" aria-label={`Close ${title}`}>
+              ✕
+            </button>
           </header>
 
-          <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
             {messages.length === 0 && (
               <p className="rounded-2xl bg-cream p-3 text-sm text-ink-soft">
                 {tier === "sprouts" ? "👋 Tap a face below!" : "Stuck? Curious? Ask me anything about what you're playing with."}
@@ -133,7 +136,7 @@ export function NovaChat({ conceptId, tier, getContext, endpoint = "/api/nova", 
             )}
           </div>
 
-          <div className="space-y-2 border-t-2 border-ink/10 p-3">
+          <div className="space-y-2 border-t-2 border-ink/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex flex-wrap gap-2">
               {QUICK_PROMPTS[tier].map((q) => (
                 <button

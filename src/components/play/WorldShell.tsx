@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useRef, useState, type ReactNode } fro
 import { AGE_TIERS, TIERS, type AgeTier } from "@/lib/tiers";
 import { WORLD_INFO, getConcept, type World } from "@/lib/curriculum";
 import type { Region } from "@/lib/regions";
+import { centerInRow } from "@/lib/scroll";
 import { NovaChat } from "./NovaChat";
 
 export interface ActivityProps {
@@ -28,17 +29,19 @@ export function useReportState(): (state: string) => void {
   return report ?? (() => {});
 }
 
-export function WorldShell({
-  world,
-  tier,
-  region,
-  activities,
-}: {
+type WorldShellProps = {
   world: World;
   tier: AgeTier;
   region: Region;
   activities: Activity[];
-}) {
+};
+
+/** Changing the default lens in the profile menu re-opens the world in that lens. */
+export function WorldShell(props: WorldShellProps) {
+  return <WorldShellInner key={props.tier} {...props} />;
+}
+
+function WorldShellInner({ world, tier, region, activities }: WorldShellProps) {
   const [lens, setLens] = useState<AgeTier>(tier);
   const [activityId, setActivityId] = useState<string | null>(null);
   const stateRef = useRef("");
@@ -52,15 +55,15 @@ export function WorldShell({
   const info = WORLD_INFO[world];
 
   return (
-    <div data-tier={lens} className="space-y-6">
-      <header className={`overflow-hidden rounded-3xl bg-linear-to-br ${info.gradient} p-6 text-white shadow-[0_6px_0_0_rgb(31_22_64/0.2)]`}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wider text-white/80">{info.emoji} World</p>
-            <h1 className="font-display text-3xl font-bold sm:text-4xl">{info.name}</h1>
-            <p className="text-white/90">{info.tagline}</p>
+    <div data-tier={lens} className="space-y-4 sm:space-y-6">
+      <header className={`overflow-hidden rounded-3xl bg-linear-to-br ${info.gradient} p-4 text-white shadow-[0_6px_0_0_rgb(31_22_64/0.2)] sm:p-6`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/80 sm:text-sm">{info.emoji} World</p>
+            <h1 className="font-display text-2xl font-bold sm:text-4xl">{info.name}</h1>
+            <p className="text-sm text-white/90 sm:text-base">{info.tagline}</p>
           </div>
-          <div role="tablist" aria-label="Age lens" className="flex flex-wrap gap-1 rounded-2xl bg-white/15 p-1">
+          <div role="tablist" aria-label="Age lens" className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-white/15 p-1 sm:flex sm:w-auto sm:flex-wrap">
             {AGE_TIERS.map((t) => (
               <button
                 key={t}
@@ -71,25 +74,35 @@ export function WorldShell({
                   setLens(t);
                   setActivityId(null);
                 }}
-                className={`rounded-xl px-3 py-1.5 text-sm font-bold transition ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-bold leading-tight transition sm:flex-row sm:gap-1 sm:px-3 sm:text-sm ${
                   lens === t ? "bg-white text-ink" : "text-white hover:bg-white/20"
                 }`}
               >
-                {TIERS[t].emoji} {TIERS[t].name}
-                {t === tier && <span className="ml-1 text-[10px] opacity-70">(you)</span>}
+                <span aria-hidden className="text-lg leading-none sm:text-sm">{TIERS[t].emoji}</span>
+                <span>{TIERS[t].name}</span>
+                {t === tier && (
+                  <>
+                    <span className="ml-1 hidden text-[10px] opacity-70 sm:inline">(you)</span>
+                    <span className="sr-only sm:hidden">(you)</span>
+                    <span aria-hidden className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-sun sm:hidden" />
+                  </>
+                )}
               </button>
             ))}
           </div>
         </div>
         {available.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="kv-swipe -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {available.map((a) => (
               <button
                 key={a.id}
                 type="button"
-                onClick={() => setActivityId(a.id)}
+                onClick={(e) => {
+                  setActivityId(a.id);
+                  centerInRow(e.currentTarget);
+                }}
                 aria-pressed={active?.id === a.id}
-                className={`rounded-full px-4 py-2 font-display font-semibold transition ${
+                className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-2 font-display font-semibold transition ${
                   active?.id === a.id ? "bg-ink text-white" : "bg-white/20 text-white hover:bg-white/30"
                 }`}
               >

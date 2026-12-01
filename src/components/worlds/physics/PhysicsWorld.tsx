@@ -17,6 +17,11 @@ import { PendulumLab } from "./PendulumLab";
 import { SoundWaves } from "./SoundWaves";
 import { TricksLab } from "@/components/play/TricksLab";
 import { PHYSICS_TRICKS } from "@/lib/physics-tricks";
+import { LightBender } from "./LightBender";
+import { PressureLab } from "./PressureLab";
+import { HalfLifeLab } from "./HalfLifeLab";
+import { ElectromagnetLab } from "./ElectromagnetLab";
+import { HeatLab } from "./HeatLab";
 
 export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   const activities: Activity[] = [
@@ -39,6 +44,11 @@ export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }
     { id: "skatepark", title: "Skatepark Energy", emoji: "🛹", conceptId: "energy-conversion", lenses: ["builders"], render: ({ lens }) => <Skatepark lens={lens} /> },
     { id: "braking", title: "Car Braking X-Ray", emoji: "🚗", conceptId: "forces-braking", lenses: ["masters"], render: () => <CarBraking /> },
     { id: "orbits", title: "Escape Velocity", emoji: "🚀", conceptId: "escape-velocity", lenses: ["masters"], render: () => <EscapeVelocity /> },
+    { id: "light", title: "Light Bender", emoji: "🌈", conceptId: "refraction-spectrum", lenses: ["sprouts", "explorers", "builders", "masters"], render: ({ lens }) => <LightBender lens={lens} /> },
+    { id: "pressure", title: "Pressure Lab", emoji: "🥾", conceptId: "pressure", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <PressureLab lens={lens} /> },
+    { id: "electromagnet", title: "Electromagnet Lab", emoji: "🧲", conceptId: "electromagnetism", lenses: ["builders", "masters"], render: ({ lens }) => <ElectromagnetLab lens={lens} /> },
+    { id: "heat", title: "Heat Lab", emoji: "🌡️", conceptId: "thermal-physics", lenses: ["builders", "masters"], render: ({ lens }) => <HeatLab lens={lens} /> },
+    { id: "half-life", title: "Half-Life Lab", emoji: "☢️", conceptId: "radioactivity", lenses: ["builders", "masters"], render: ({ lens }) => <HalfLifeLab lens={lens} /> },
     {
       id: "circuit",
       title: "Bedroom Circuit",

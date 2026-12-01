@@ -223,16 +223,18 @@ export function TrickVideo({ trick, sprouts }: { trick: Trick; sprouts: boolean 
         </button>
         <div className="flex flex-1 gap-1" role="group" aria-label="Video scenes">
           {scenes.map((s, i) => (
-            <button key={i} type="button" onClick={() => go(i)} style={{ minHeight: 0 }} className="h-2 flex-1 overflow-hidden rounded-full bg-white/20" aria-label={`Jump to scene ${i + 1}`}>
-              {i < index || (i === index && ended) ? (
-                <span className="block h-full w-full bg-sun" />
-              ) : i === index ? (
-                <span
-                  key={`${run}-${dur}`}
-                  className="block h-full bg-sun"
-                  style={{ animation: `kv-progress ${dur}ms linear forwards`, animationPlayState: playing ? "running" : "paused" }}
-                />
-              ) : null}
+            <button key={i} type="button" onClick={() => go(i)} style={{ minHeight: 0 }} className="group flex h-7 flex-1 items-center" aria-label={`Jump to scene ${i + 1}`}>
+              <span className="block h-2 w-full overflow-hidden rounded-full bg-white/20 transition group-hover:bg-white/30">
+                {i < index || (i === index && ended) ? (
+                  <span className="block h-full w-full bg-sun" />
+                ) : i === index ? (
+                  <span
+                    key={`${run}-${dur}`}
+                    className="block h-full bg-sun"
+                    style={{ animation: `kv-progress ${dur}ms linear forwards`, animationPlayState: playing ? "running" : "paused" }}
+                  />
+                ) : null}
+              </span>
             </button>
           ))}
         </div>

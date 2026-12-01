@@ -29,9 +29,12 @@ export function MasteryProvider({ children }: { children: ReactNode }) {
 
   const push = useCallback((toast: Omit<Toast, "key">) => {
     const key = ++counter.current;
-    setToasts((t) => [...t.slice(-2), { ...toast, key }]);
-    window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), 7000);
+    // Ignore an identical toast that is already showing, keep at most two on screen.
+    setToasts((t) => (t.some((x) => x.title === toast.title) ? t : [...t.slice(-1), { ...toast, key }]));
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), toast.formula ? 6500 : 4500);
   }, []);
+
+  const dismiss = useCallback((key: number) => setToasts((t) => t.filter((x) => x.key !== key)), []);
 
   const celebrate = useCallback(
     (conceptId: string) => {
@@ -55,9 +58,21 @@ export function MasteryProvider({ children }: { children: ReactNode }) {
   return (
     <MasteryContext value={{ celebrate, notify }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
+      <div
+        className="pointer-events-none fixed inset-x-3 top-[calc(4.25rem+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5 sm:w-96 lg:bottom-24 lg:top-auto"
+        aria-live="polite"
+      >
         {toasts.map((t) => (
-          <div key={t.key} className="w-full max-w-md animate-pop rounded-3xl bg-ink p-5 text-white shadow-2xl">
+          <div key={t.key} role="status" className="pointer-events-auto relative w-full max-w-md animate-pop rounded-3xl bg-ink p-4 pr-10 text-white shadow-2xl">
+            <button
+              type="button"
+              onClick={() => dismiss(t.key)}
+              style={{ minHeight: 0 }}
+              className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/10 text-sm hover:bg-white/20"
+              aria-label="Dismiss"
+            >
+              ✕
+            </button>
             <div className="flex items-start gap-3">
               <span className="text-3xl" aria-hidden>{t.formula ? "💡" : "✨"}</span>
               <div className="flex-1">

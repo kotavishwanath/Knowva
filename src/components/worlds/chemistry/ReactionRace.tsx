@@ -70,7 +70,7 @@ export function ReactionRace({ lens }: { lens: AgeTier }) {
     tried.current.surface.add(surface);
     tried.current.conc.add(conc);
     const tr = tried.current;
-    if (tr.temp.size >= 2 && tr.surface.size >= 2 && tr.conc.size >= 2) celebrate("reaction-conditions");
+    if (tr.temp.size >= 2 && tr.surface.size >= 2 && tr.conc.size >= 2) celebrate("reaction-rates");
   }
 
   const vol = current ? volumeAt(current, t) : 0;

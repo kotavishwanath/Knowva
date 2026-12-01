@@ -18,7 +18,7 @@ export default function TeachPage() {
           you&apos;ve truly mastered it.
         </p>
       </header>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/10" />}>
+      <Suspense fallback={<div className="kv-skeleton"><div className="h-96 animate-pulse rounded-3xl bg-ink/10" /></div>}>
         <Teach />
       </Suspense>
     </div>

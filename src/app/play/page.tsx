@@ -128,7 +128,7 @@ function Booster({ href, emoji, title, badge, children }: { href: string; emoji:
 
 function HubSkeleton() {
   return (
-    <div className="space-y-8" aria-busy>
+    <div className="kv-skeleton space-y-8" aria-busy>
       <div className="h-24 w-2/3 animate-pulse rounded-3xl bg-ink/10" />
       <div className="grid gap-5 md:grid-cols-3">
         {[0, 1, 2].map((i) => (

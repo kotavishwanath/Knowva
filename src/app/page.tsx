@@ -35,6 +35,37 @@ const LENSES: Record<(typeof AGE_TIERS)[number], { maths: string; gravity: strin
   },
 };
 
+const FAQ = [
+  {
+    q: "What ages is Knowva for?",
+    a: `Ages ${TIERS.sprouts.ages[0]}–${TIERS.masters.ages[1]}. The same concepts are shown through four lenses — ${AGE_TIERS.map((t) => `${TIERS[t].name} (${TIERS[t].ages[0]}–${TIERS[t].ages[1]})`).join(", ")} — so siblings can explore the same idea at their own depth, and anyone can switch lens at any time.`,
+  },
+  {
+    q: "Does it follow my child's school curriculum?",
+    a: `Yes. Every discovery is mapped to ${REGIONS.map((r) => `${REGION_INFO[r].flag} ${REGION_INFO[r].frameworks}`).join("; ")}. The parent dashboard shows exactly which outcomes your child has met.`,
+  },
+  {
+    q: "What information do you collect about my child?",
+    a: "Almost nothing: an age, a country and a nickname picked from a safe word list. We never ask for real names, emails or photos of people, leaderboards show nicknames only, and you can delete everything from the parent dashboard in one click.",
+  },
+  {
+    q: "Is it just screen time?",
+    a: "Each activity starts from something real — a kitchen, a bike, a puddle — and ends with “where is this in your house?”, so kids keep spotting the ideas off-screen. Sessions are short: the Daily 60 review takes one minute.",
+  },
+  {
+    q: "How does the AI helper work?",
+    a: "Nova is a tutor that asks guiding questions instead of handing out answers, follows strict child-safety rules, and only sees what's happening in the current activity. Kids can also teach ideas back to Bloop, the alien pet — the best way to lock learning in.",
+  },
+  {
+    q: "Will progress be saved?",
+    a: "Yes — XP, mastered concepts, reviews and discoveries are saved automatically and come back as 3-, 14- and 30-day review puzzles so nothing is forgotten. No email or password needed.",
+  },
+  {
+    q: "Does it work on phones and tablets?",
+    a: "Yes. Everything is touch-friendly, with big tap targets, voice read-aloud for younger children and a layout that adapts from small phones to large screens.",
+  },
+] as const;
+
 const BOOSTERS = [
   {
     emoji: "👾",
@@ -62,6 +93,7 @@ export default function HomePage() {
           <a href="#how" className="hover:text-grape">How it works</a>
           <a href="#lenses" className="hover:text-grape">Ages 2–16</a>
           <a href="#worlds" className="hover:text-grape">Worlds</a>
+          <a href="#faq" className="hover:text-grape">FAQ</a>
           <Link href="/parents" className="hover:text-grape">Parents</Link>
         </nav>
         <Link href="/start" className="btn btn-primary text-base">Start playing</Link>
@@ -181,6 +213,22 @@ export default function HomePage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {BOOSTERS.map((b) => (
               <Pillar key={b.title} emoji={b.emoji} title={b.title}>{b.text}</Pillar>
+            ))}
+          </div>
+        </section>
+
+        {/* FAQ — plain static markup so it is part of the prerendered page on every load */}
+        <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16">
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">Questions grown-ups ask</h2>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {FAQ.map((f) => (
+              <details key={f.q} className="card group p-5 open:bg-paper">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-lg font-semibold">
+                  {f.q}
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-cream text-xl transition group-open:rotate-45" aria-hidden>+</span>
+                </summary>
+                <p className="mt-3 text-sm text-ink-soft">{f.a}</p>
+              </details>
             ))}
           </div>
         </section>

@@ -71,7 +71,7 @@ export function PeriodicTable({ dome, onAdd }: { dome: readonly ElementSymbol[];
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-semibold">Periodic workbench · all 118 elements</h2>
-          <p className="text-xs text-ink-soft">Tap or drag up to {MAX_ELEMENTS} into the dome · {dome.length}/{MAX_ELEMENTS}{full ? " (full — tap an atom in the dome to remove it)" : ""}</p>
+          <p className="text-xs text-ink-soft">Tap or drag up to {MAX_ELEMENTS} atoms into the dome — tap one twice to add two (e.g. Si + O + O = SiO₂) · {dome.length}/{MAX_ELEMENTS}{full ? " (full — tap an atom in the dome to remove it)" : ""}</p>
         </div>
         <input
           value={query}
@@ -94,7 +94,7 @@ export function PeriodicTable({ dome, onAdd }: { dome: readonly ElementSymbol[];
         <div className="grid min-w-[780px] grid-cols-18 gap-1" style={{ gridTemplateRows: "repeat(7, auto) 0.6rem auto auto" }}>
           {ELEMENT_LIST.map((el) => {
             const { column, row } = tablePosition(el);
-            const inDome = dome.includes(el.symbol);
+            const inDome = dome.filter((s) => s === el.symbol).length;
             const dim = !matches.has(el.symbol);
             return (
               <button
@@ -105,14 +105,15 @@ export function PeriodicTable({ dome, onAdd }: { dome: readonly ElementSymbol[];
                 onClick={() => pick(el)}
                 onMouseEnter={() => setSpot(el)}
                 onFocus={() => setSpot(el)}
-                disabled={inDome}
+                disabled={full}
                 title={`${el.name} (${el.number}) — ${el.personality}`}
-                aria-label={`${el.name}, ${el.number}`}
-                className={`relative flex aspect-square flex-col items-center justify-center rounded-lg border border-ink/15 text-ink transition hover:z-10 hover:scale-110 hover:shadow-md disabled:opacity-25 ${dim ? "opacity-20" : ""}`}
+                aria-label={`${el.name}, ${el.number}${inDome ? `, ${inDome} in the dome` : ""}`}
+                className={`relative flex aspect-square flex-col items-center justify-center rounded-lg border text-ink transition hover:z-10 hover:scale-110 hover:shadow-md disabled:cursor-not-allowed ${inDome ? "border-2 border-ink" : "border-ink/15"} ${dim ? "opacity-20" : ""}`}
                 style={{ gridColumn: column, gridRow: row, background: `${CATEGORY_INFO[el.category].color}55` }}
               >
                 <span className="absolute left-0.5 top-0 text-[8px] font-bold text-ink-soft">{el.number}</span>
                 {el.radioactive && <span className="absolute right-0.5 top-0 text-[8px]" aria-hidden>☢</span>}
+                {inDome > 0 && <span className="absolute -right-1 -top-1 z-10 grid size-4 place-items-center rounded-full bg-ink text-[9px] font-bold text-white" aria-hidden>{inDome}</span>}
                 <span className="font-display text-[13px] font-bold leading-none lg:text-base">{el.symbol}</span>
                 <span className="text-[8px] font-bold leading-tight">{handLabel(el)}</span>
               </button>

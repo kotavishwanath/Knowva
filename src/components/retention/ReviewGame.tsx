@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { submitReview } from "@/app/actions/progress";
 import type { AgeTier } from "@/lib/tiers";
@@ -23,6 +25,7 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState({ right: 0, xp: 0, lockedIn: 0 });
   const [, startTransition] = useTransition();
+  const router = useRouter();
   const speak = useSpeak();
   const sprouts = tier === "sprouts";
 
@@ -47,7 +50,7 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
     buzz(correct ? [20, 20, 50] : 80);
     if (sprouts) void speak(correct ? "Yes! " + card.why : "Good try! " + card.why);
     startTransition(async () => {
-      const res = await submitReview({ conceptId: card.conceptId, correct });
+      const res = await submitReview({ conceptId: card.conceptId, correct, practice });
       setScore((s) => ({
         right: s.right + (correct ? 1 : 0),
         xp: s.xp + (res.ok ? res.xp : 0),
@@ -61,6 +64,17 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
     setIdx(n);
     setPicked(null);
     if (sprouts && cards[n]) void speak(cards[n].q);
+  }
+
+  function again() {
+    // Finished real reviews are saved — reload to get a fresh practice round from the server.
+    if (!practice) return router.refresh();
+    setIdx(0);
+    setPicked(null);
+    setLeft(SECONDS);
+    setScore({ right: 0, xp: 0, lockedIn: 0 });
+    setStarted(true);
+    if (sprouts && cards[0]) void speak(cards[0].q);
   }
 
   if (cards.length === 0) return <p className="card p-6">No puzzles yet — go discover something!</p>;
@@ -77,7 +91,7 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
 
   if (done) {
     return (
-      <div className="card animate-pop space-y-3 p-10 text-center">
+      <div className="card animate-pop space-y-3 p-6 text-center sm:p-10">
         <span className="text-7xl">{score.right === cards.length ? "🏆" : "🌟"}</span>
         <p className="font-display text-3xl font-bold">
           {score.right}/{cards.length} correct
@@ -85,6 +99,17 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
         {score.xp > 0 && <p className="chip mx-auto bg-sun">+{score.xp} XP</p>}
         {score.lockedIn > 0 && <p className="text-leaf-ink">🔒 {score.lockedIn} concept{score.lockedIn > 1 ? "s" : ""} locked in for life!</p>}
         {!practice && <p className="text-sm text-ink-soft">Correct answers come back later (14 → 30 days). Misses return tomorrow.</p>}
+        <div className="flex flex-col justify-center gap-3 pt-3 sm:flex-row">
+          <button type="button" onClick={again} className="btn btn-sun">
+            🔁 {practice ? "Play again" : "Practice round"}
+          </button>
+          <Link href="/play" className="btn btn-primary">
+            🗺️ Back to the worlds
+          </Link>
+          <Link href="/play/teach" className="btn btn-ghost">
+            👾 Teach Bloop
+          </Link>
+        </div>
       </div>
     );
   }

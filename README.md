@@ -23,7 +23,7 @@ cp .env.example .env.local   # every key is optional locally
 npm run dev
 ```
 
-Without any keys the app runs in **demo mode**: Nova uses scripted Socratic hints, narration uses the browser's voice, rate limits are in-memory and progress isn't persisted.
+Without any keys the app runs in **demo mode**: Nova uses scripted Socratic hints, narration uses the browser's voice, rate limits are in-memory, and progress (XP, mastered concepts, reviews, discoveries) is saved to `.knowva/progress.json` on this machine (set `KNOWVA_DATA_DIR` to change the folder). Add `DATABASE_URL` for real multi-device persistence.
 
 ### Database
 

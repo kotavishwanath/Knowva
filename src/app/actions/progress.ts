@@ -42,15 +42,21 @@ export async function celebrateConcept(conceptId: string): Promise<CelebrateResu
   };
 }
 
-const reviewSchema = z.object({ conceptId: z.string().max(64), correct: z.boolean() });
+const reviewSchema = z.object({ conceptId: z.string().max(64), correct: z.boolean(), practice: z.boolean().optional() });
 
-export async function submitReview(input: { conceptId: string; correct: boolean }) {
+export async function submitReview(input: { conceptId: string; correct: boolean; practice?: boolean }) {
   const parsed = reviewSchema.safeParse(input);
   const profile = await getProfile();
   if (!parsed.success || !profile || !isConceptId(parsed.data.conceptId)) return { ok: false as const };
   const limit = await rateLimit(`review:${profile.id}`, { limit: 60, windowSec: 60 });
   if (!limit.ok) return { ok: false as const };
 
+  // Practice rounds earn a little XP but never move the 3 → 14 → 30-day schedule.
+  if (parsed.data.practice) {
+    const xp = parsed.data.correct ? Math.round(XP.review / 2) : 0;
+    if (xp) await addXp(profile, xp);
+    return { ok: true as const, stage: 0, lockedIn: false, xp };
+  }
   const result = await completeReview(profile.id, parsed.data.conceptId, parsed.data.correct);
   if (parsed.data.correct) await addXp(profile, XP.review);
   return { ok: true as const, ...result, xp: parsed.data.correct ? XP.review : 0 };

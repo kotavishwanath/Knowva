@@ -88,7 +88,8 @@ export function PendulumLab({ lens }: { lens: AgeTier }) {
         </svg>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => { start.current = 0; setT(0); setRunning((r) => !r); }} className="btn btn-sun py-2">{running ? "⏸ Stop" : "▶️ Release"}</button>
-          <span className="chip bg-cream">One swing (there and back) ≈ {running && swings >= 1 ? `${(t / Math.max(swings, 1)).toFixed(2)} s` : "release and count!"}</span>
+          {/* Time only *completed* swings — dividing the running clock by finished swings would count the unfinished one too. */}
+          <span className="chip bg-cream">One swing (there and back) ≈ {running && swings >= 1 ? `${T.toFixed(2)} s (${swings} swing${swings > 1 ? "s" : ""} in ${(swings * T).toFixed(1)} s)` : "release and count!"}</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block">

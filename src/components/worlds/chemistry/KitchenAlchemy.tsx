@@ -80,8 +80,13 @@ export function KitchenAlchemy() {
             );
           })}
         </div>
-        <button type="button" onClick={mix} disabled={bottle.length < 2 || mixing} className="btn btn-sun w-full text-xl">
-          🥄 Mix it!
+        <button
+          type="button"
+          onClick={mix}
+          disabled={bottle.length < 2 || mixing}
+          className={`btn w-full text-xl ${bottle.length >= 2 && !result && !mixing ? "btn-sun kv-glow" : bottle.length >= 2 ? "btn-sun" : "btn-ghost"}`}
+        >
+          {mixing ? "🥄 Mixing…" : bottle.length === 0 ? "👆 Pick 2 or 3 ingredients" : bottle.length === 1 ? "👆 Pick one more to mix with" : result ? "🥄 Mix again!" : "🥄 Mix it!"}
         </button>
       </div>
 

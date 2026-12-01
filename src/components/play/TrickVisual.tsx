@@ -35,17 +35,17 @@ export function TrickVisualView({ v, reveal = true }: { v: TrickVisual; reveal?:
   }
   if (v.kind === "fingers") {
     return (
-      <div className="flex items-end justify-center gap-1.5 rounded-2xl bg-cream p-3 text-ink" aria-hidden>
+      <div className="flex items-end justify-center gap-1 rounded-2xl bg-cream p-3 text-ink sm:gap-1.5" aria-hidden>
         {Array.from({ length: 10 }, (_, i) => {
           const folded = i + 1 === v.n;
           return (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <span className={`w-5 rounded-t-full transition-all ${folded ? "h-5 bg-ink/20" : i + 1 < v.n ? "h-14 bg-sky" : "h-14 bg-sun"} ${i === 4 ? "mr-3" : ""}`} />
+            <div key={i} className={`flex min-w-0 max-w-5 flex-1 flex-col items-center gap-1 ${i === 4 ? "mr-2 sm:mr-3" : ""}`}>
+              <span className={`w-full rounded-t-full transition-all ${folded ? "h-5 bg-ink/20" : i + 1 < v.n ? "h-12 bg-sky sm:h-14" : "h-12 bg-sun sm:h-14"}`} />
               <span className="text-[10px] font-bold text-ink-soft">{i + 1}</span>
             </div>
           );
         })}
-        <span className="ml-3 self-center font-mono text-lg font-bold">
+        <span className="ml-2 shrink-0 self-center font-mono text-lg font-bold sm:ml-3">
           {reveal ? (
             <>
               <span className="text-sky-ink">{v.n - 1}</span>

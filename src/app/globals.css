@@ -79,6 +79,8 @@
 
 html {
   color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -151,6 +153,15 @@ body {
   animation: kv-glow 1.4s ease-in-out infinite;
 }
 
+/* Loading skeletons stay invisible for quick loads, then fade in — so fast navigations never flash grey. */
+@keyframes kv-skeleton-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.kv-skeleton {
+  animation: kv-skeleton-in 0.3s ease-out 0.6s both;
+}
+
 /* “See it for real” demo loops (applied to an inner element so they don't fight the timeline transform) */
 @keyframes kd-pulse {
   0%, 100% { transform: scale(1); }
@@ -185,6 +196,70 @@ body {
 
 input[type="range"] {
   accent-color: var(--color-grape);
+}
+
+/* ───── Phones, tablets and other touch screens ───── */
+@layer base {
+  /* Let form controls shrink inside flex rows instead of pushing the page sideways. */
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
+  button,
+  a,
+  summary,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  /* Comfortable ~44px tap targets (controls with an explicit size or inline minHeight opt out). */
+  main button:not([class*="size-"]):not([class*="h-"]):not([class*="absolute"]),
+  main a[class*="btn"],
+  main select,
+  main summary {
+    min-height: 2.75rem;
+  }
+  input[type="range"] {
+    min-height: 2.25rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  /* iOS zooms into inputs with text under 16px — keep small inputs at 16px. */
+  input.text-xs,
+  input.text-sm,
+  select.text-xs,
+  select.text-sm,
+  textarea.text-xs,
+  textarea.text-sm {
+    font-size: 16px;
+  }
+}
+
+/* Hide scrollbars on swipeable chip rows while keeping them scrollable. */
+.kv-swipe {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.kv-swipe::-webkit-scrollbar {
+  display: none;
+}
+
+/* Space for the mobile bottom navigation bar (plus the iPhone home indicator). */
+.pb-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-nav {
+    padding-bottom: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

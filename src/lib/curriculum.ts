@@ -1,5 +1,6 @@
 import type { AgeTier } from "./tiers";
 import type { Region } from "./regions";
+import { MORE_CONCEPTS } from "./curriculum-more";
 
 export const WORLDS = ["maths", "physics", "chemistry"] as const;
 export type World = (typeof WORLDS)[number];
@@ -56,7 +57,7 @@ function C<const T extends Concept>(c: T): T {
   return c;
 }
 
-export const CONCEPTS = [
+const BASE_CONCEPTS = [
   // ───────────────────────────── Chemistry ─────────────────────────────
   C({
     id: "states-of-matter",
@@ -1071,6 +1072,8 @@ export const CONCEPTS = [
     ],
   }),
 ] as const satisfies readonly Concept[];
+
+export const CONCEPTS = [...BASE_CONCEPTS, ...MORE_CONCEPTS] as const;
 
 export type ConceptId = (typeof CONCEPTS)[number]["id"];
 

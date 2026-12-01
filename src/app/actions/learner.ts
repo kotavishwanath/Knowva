@@ -1,12 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/db";
-import { learners } from "@/db/schema";
 import { clearProfile, getProfile, saveProfile } from "@/lib/session";
-import { ensureLearnerRow } from "@/lib/progress";
+import { deleteLearner, ensureLearnerRow, updateLearnerSettings } from "@/lib/progress";
 import { isSafeNickname } from "@/lib/nicknames";
 import { AGE_TIERS, MAX_AGE, MIN_AGE, tierForAge } from "@/lib/tiers";
 import { REGIONS } from "@/lib/regions";
@@ -56,16 +53,18 @@ export async function switchTier(tier: string) {
   const parsed = tierSchema.safeParse(tier);
   const profile = await getProfile();
   if (!parsed.success || !profile) return;
-  await saveProfile({ ...profile, tier: parsed.data });
-  if (db) await db.update(learners).set({ tier: parsed.data }).where(eq(learners.id, profile.id));
+  const next = { ...profile, tier: parsed.data };
+  await saveProfile(next);
+  await updateLearnerSettings(next).catch((err) => console.error("[switchTier]", err));
 }
 
 export async function switchRegion(region: string) {
   const parsed = regionSchema.safeParse(region);
   const profile = await getProfile();
   if (!parsed.success || !profile) return;
-  await saveProfile({ ...profile, region: parsed.data });
-  if (db) await db.update(learners).set({ region: parsed.data }).where(eq(learners.id, profile.id));
+  const next = { ...profile, region: parsed.data };
+  await saveProfile(next);
+  await updateLearnerSettings(next).catch((err) => console.error("[switchRegion]", err));
 }
 
 export async function signOut() {
@@ -78,7 +77,7 @@ export async function deleteLearnerData(formData: FormData) {
   if (formData.get("confirm") !== "yes") return;
   const profile = await getProfile();
   if (!profile) redirect("/");
-  if (db) await db.delete(learners).where(eq(learners.id, profile.id));
+  await deleteLearner(profile.id);
   await clearProfile();
   redirect("/");
 }

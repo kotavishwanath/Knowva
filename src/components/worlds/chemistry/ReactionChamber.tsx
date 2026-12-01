@@ -24,12 +24,35 @@ import { PeriodicTable } from "./PeriodicTable";
 import { BondingAnimation } from "./BondingAnimation";
 import { HouseMap } from "./HouseMap";
 import { pickMystery } from "@/lib/chemistry/house";
+import { parseFormula } from "@/lib/chemistry/formula";
 
 interface Result {
   outcome: ReactionOutcome;
   modelUrl: string | null;
   novaNote: string | null;
   isNewDiscovery: boolean;
+}
+
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+
+/** Compares the atoms in the dome with one formula unit, e.g. SiO₂ = Si×1 + O×2. */
+function atomCheck(formula: string, dome: readonly ElementSymbol[]): { exact: boolean; text: string } | null {
+  let want: Record<string, number>;
+  try {
+    want = parseFormula([...formula].map((c) => (SUBSCRIPTS.includes(c) ? String(SUBSCRIPTS.indexOf(c)) : c)).join(""));
+  } catch {
+    return null; // e.g. glass "Na₂O·CaO·6SiO₂" isn't a single formula unit
+  }
+  const have: Record<string, number> = {};
+  for (const s of dome) have[s] = (have[s] ?? 0) + 1;
+  const keys = Object.keys(want);
+  if (keys.some((k) => !have[k])) return null;
+  const show = (c: Record<string, number>) => Object.entries(c).map(([k, n]) => `${k}×${n}`).join(" + ");
+  const total = keys.reduce((a, k) => a + want[k], 0);
+  const exact = keys.length === Object.keys(have).length && keys.every((k) => have[k] === want[k]);
+  if (exact) return { exact, text: `🧮 Atom-perfect! You built one ${formula} atom by atom: ${show(want)}.` };
+  if (total > MAX_ELEMENTS) return { exact, text: `🧮 One ${formula} has ${total} atoms (${show(want)}) — more than the dome holds, so the reaction scales it up for you.` };
+  return { exact, text: `🧮 To build one ${formula} literally you need ${show(want)} — you used ${show(have)}. Tap an element again to add another atom!` };
 }
 
 export function ReactionChamber({
@@ -69,17 +92,17 @@ export function ReactionChamber({
   }, [dome, mods, result, discovered, report]);
 
   function add(symbol: ElementSymbol) {
-    if (dome.includes(symbol) || dome.length >= MAX_ELEMENTS) return;
+    if (dome.length >= MAX_ELEMENTS) return;
     setResult(null);
     setAnimating(false);
-    setDome((d) => (d.includes(symbol) || d.length >= MAX_ELEMENTS ? d : [...d, symbol]));
+    setDome((d) => (d.length >= MAX_ELEMENTS ? d : [...d, symbol]));
     buzz(10);
   }
 
-  function remove(symbol: ElementSymbol) {
+  function remove(index: number) {
     setResult(null);
     setAnimating(false);
-    setDome((d) => d.filter((s) => s !== symbol));
+    setDome((d) => d.filter((_, i) => i !== index));
   }
 
   function fire() {
@@ -133,6 +156,12 @@ export function ReactionChamber({
     };
   }, [dome]);
 
+  const atomFeedback = useMemo(() => {
+    const o = result?.outcome;
+    if (!o || (o.kind !== "success" && o.kind !== "hazard") || !o.recipe) return null;
+    return atomCheck(o.recipe.formula, dome);
+  }, [result, dome]);
+
   const bondView = useMemo(() => {
     const o = result?.outcome;
     if (!o) return null;
@@ -179,8 +208,8 @@ export function ReactionChamber({
             </>
           ) : (
             <div className="absolute inset-0 flex flex-wrap items-center justify-center gap-2 p-6">
-              {dome.map((s) => (
-                <button key={s} type="button" onClick={() => remove(s)} className="animate-pop transition hover:scale-105" aria-label={`Remove ${ELEMENTS[s].name}`}>
+              {dome.map((s, i) => (
+                <button key={`${s}-${i}`} type="button" onClick={() => remove(i)} className="animate-pop transition hover:scale-105" aria-label={`Remove ${ELEMENTS[s].name}`}>
                   <AtomBuddy el={ELEMENTS[s]} size={dome.length > 3 ? 76 : 96} />
                 </button>
               ))}
@@ -201,6 +230,11 @@ export function ReactionChamber({
             <span className="chip bg-sun/40">✋ Spare: {balance.spare}</span>{" "}
             <span className="chip bg-paper ring-2 ring-ink/10">🫳 Empty: {balance.empty}</span>{" "}
             <span className="chip bg-sky/15">🤝 Sharing: {balance.share}</span>
+          </p>
+        )}
+        {atomFeedback && (
+          <p className={`animate-pop rounded-2xl p-3 text-sm font-semibold ${atomFeedback.exact ? "bg-leaf/15 text-leaf-ink" : "bg-sun/25"}`}>
+            {atomFeedback.text}
           </p>
         )}
 

@@ -2,12 +2,10 @@
 
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { db } from "@/db";
-import { teachSessions } from "@/db/schema";
 import { getNovaModel, SAFETY_RULES } from "@/lib/ai";
 import { getConcept, isConceptId } from "@/lib/curriculum";
 import { rateLimit } from "@/lib/kv";
-import { addXp, ensureLearnerRow, markConceptTaught } from "@/lib/progress";
+import { addXp, ensureLearnerRow, markConceptTaught, recordTeachSession } from "@/lib/progress";
 import { getProfile } from "@/lib/session";
 import { XP } from "@/lib/spaced-repetition";
 import { TIERS } from "@/lib/tiers";
@@ -66,9 +64,7 @@ export async function gradeTeaching(input: { conceptId: string; explanations: st
   let xp = 0;
   try {
     await ensureLearnerRow(profile);
-    if (db) {
-      await db.insert(teachSessions).values({ learnerId: profile.id, conceptId: concept.id, score: grade.score, feedback: grade.gap });
-    }
+    await recordTeachSession(profile, concept.id, grade.score, grade.gap);
     if (passed) {
       await markConceptTaught(profile, concept.id);
       xp = XP.teach;

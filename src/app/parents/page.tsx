@@ -31,7 +31,7 @@ export default function ParentsPage() {
             see exactly what they&apos;ve mastered, without worksheets or paid tutors.
           </p>
         </section>
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/10" />}>
+        <Suspense fallback={<div className="kv-skeleton"><div className="h-96 animate-pulse rounded-3xl bg-ink/10" /></div>}>
           <Dashboard />
         </Suspense>
       </main>

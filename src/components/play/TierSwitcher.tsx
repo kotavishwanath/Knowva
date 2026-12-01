@@ -16,12 +16,14 @@ export function TierSwitcher({ current }: { current: AgeTier }) {
           type="button"
           disabled={pending}
           aria-pressed={current === t}
-          onClick={() =>
+          onClick={(e) => {
+            // Close the profile menu, then reload the page in the new lens.
+            e.currentTarget.closest("details")?.removeAttribute("open");
             start(async () => {
               await switchTier(t);
               router.refresh();
-            })
-          }
+            });
+          }}
           className={`rounded-xl px-2 py-2 text-sm font-bold transition ${
             current === t ? "bg-ink text-white" : "bg-cream hover:bg-sun/40"
           }`}

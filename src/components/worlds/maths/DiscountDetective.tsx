@@ -89,15 +89,15 @@ export function DiscountDetective({ lens, region }: { lens: AgeTier; region: Reg
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <div className="card space-y-4 p-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 lg:grid-cols-2">
+      <div className="card space-y-4 p-4 sm:p-5">
         <div className="flex items-center justify-between">
           <span className="chip bg-sun/40">🕵️ Case {ri + 1}/{ROUNDS.length}</span>
           <span className="chip bg-leaf/15 text-leaf-ink">Solved {correct}</span>
         </div>
-        <div className="flex items-center gap-5 rounded-3xl bg-cream p-5">
-          <span className="text-7xl" aria-hidden>{r.emoji}</span>
-          <div>
+        <div className="flex items-center gap-3 rounded-3xl bg-cream p-4 sm:gap-5 sm:p-5">
+          <span className="text-6xl sm:text-7xl" aria-hidden>{r.emoji}</span>
+          <div className="min-w-0">
             <p className="font-display text-2xl font-bold">{r.item}</p>
             <p className="font-mono text-xl line-through decoration-berry decoration-4">{money(price)}</p>
             <div className="mt-1 flex flex-wrap gap-2">
@@ -133,7 +133,7 @@ export function DiscountDetective({ lens, region }: { lens: AgeTier; region: Reg
         )}
       </div>
 
-      <div className="card space-y-3 p-5">
+      <div className="card space-y-3 p-4 sm:p-5">
         <p className="label">Bar model · 100% = {money(price)}</p>
         <div className="flex h-14 overflow-hidden rounded-2xl ring-2 ring-ink/10">
           {Array.from({ length: 10 }, (_, i) => {

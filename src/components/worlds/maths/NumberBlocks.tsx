@@ -19,8 +19,8 @@ function Tower({ n, label, onAdd, onRemove, onSay }: { n: number; label: string;
         ))}
       </button>
       <div className="flex gap-2">
-        <button type="button" onClick={onRemove} aria-label={`Take a block from ${label}`} className="size-16 rounded-2xl bg-cream text-4xl">➖</button>
-        <button type="button" onClick={onAdd} aria-label={`Add a block to ${label}`} className="size-16 rounded-2xl bg-sun text-4xl">➕</button>
+        <button type="button" onClick={onRemove} aria-label={`Take a block from ${label}`} className="size-12 rounded-2xl bg-cream text-2xl min-[380px]:size-14 min-[380px]:text-3xl sm:size-16 sm:text-4xl">➖</button>
+        <button type="button" onClick={onAdd} aria-label={`Add a block to ${label}`} className="size-12 rounded-2xl bg-sun text-2xl min-[380px]:size-14 min-[380px]:text-3xl sm:size-16 sm:text-4xl">➕</button>
       </div>
     </div>
   );
@@ -60,11 +60,11 @@ export function NumberBlocks() {
   }
 
   return (
-    <div className="card space-y-6 p-6">
+    <div className="card space-y-6 p-4 sm:p-6">
       {merged === null ? (
-        <div className="flex items-end justify-center gap-12">
+        <div className="flex items-end justify-center gap-2 min-[380px]:gap-4 sm:gap-12">
           <Tower n={a} label="Left tower" onAdd={() => change(setA, 1)} onRemove={() => change(setA, -1)} onSay={() => void speak(WORDS[a])} />
-          <span className="pb-24 text-6xl" aria-hidden>➕</span>
+          <span className="pb-24 text-3xl sm:text-6xl" aria-hidden>➕</span>
           <Tower n={b} label="Right tower" onAdd={() => change(setB, 1)} onRemove={() => change(setB, -1)} onSay={() => void speak(WORDS[b])} />
         </div>
       ) : (

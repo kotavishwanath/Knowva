@@ -19,6 +19,12 @@ import { AtomBuilder } from "./AtomBuilder";
 import { SeparationStation } from "./SeparationStation";
 import { TricksLab } from "@/components/play/TricksLab";
 import { CHEMISTRY_TRICKS } from "@/lib/chemistry-tricks";
+import { PaintPots } from "./PaintPots";
+import { ElectrolysisCell } from "./ElectrolysisCell";
+import { CarbonChains } from "./CarbonChains";
+import { EquilibriumSeesaw } from "./EquilibriumSeesaw";
+import { MetalMine } from "./MetalMine";
+import { AtmosphereMachine } from "./AtmosphereMachine";
 
 export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; region: Region; discoveries: string[] }) {
   const [discovered, setDiscovered] = useState<Set<string>>(() => new Set(discoveries));
@@ -45,9 +51,15 @@ export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; r
     { id: "kitchen", title: "Kitchen Alchemy", emoji: "🍋", conceptId: "kitchen-reactions", lenses: ["explorers", "builders"], render: () => <KitchenAlchemy /> },
     { id: "ph", title: "pH Rainbow", emoji: "🌈", conceptId: "acids-bases-ph", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <PhLab lens={lens} /> },
     { id: "flame", title: "Flames & Fireworks", emoji: "🎆", conceptId: "flame-tests", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <FlameLab lens={lens} /> },
-    { id: "race", title: "Reaction Race", emoji: "🏁", conceptId: "reaction-conditions", lenses: ["builders", "masters"], render: ({ lens }) => <ReactionRace lens={lens} /> },
+    { id: "race", title: "Reaction Race", emoji: "🏁", conceptId: "reaction-rates", lenses: ["builders", "masters"], render: ({ lens }) => <ReactionRace lens={lens} /> },
     { id: "molecules", title: "Molecule Builder", emoji: "🧬", conceptId: "molecular-shapes", lenses: ["masters"], render: () => <MoleculeBuilder /> },
     { id: "balancer", title: "Equation Balancer", emoji: "⚖️", conceptId: "balancing-equations", lenses: ["masters"], render: () => <EquationBalancer /> },
+    { id: "paint", title: "Paint Pots", emoji: "🎨", conceptId: "colour-mixing", lenses: ["sprouts", "explorers"], render: ({ lens }) => <PaintPots lens={lens} /> },
+    { id: "atmosphere", title: "Atmosphere Time Machine", emoji: "🌍", conceptId: "earth-atmosphere", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <AtmosphereMachine lens={lens} /> },
+    { id: "metals", title: "Metal Mine", emoji: "⛏️", conceptId: "metals-extraction", lenses: ["builders", "masters"], render: ({ lens }) => <MetalMine lens={lens} /> },
+    { id: "electrolysis", title: "Electrolysis Cell", emoji: "🔋", conceptId: "electrolysis", lenses: ["builders", "masters"], render: ({ lens }) => <ElectrolysisCell lens={lens} /> },
+    { id: "organic", title: "Carbon Chains", emoji: "🛢️", conceptId: "organic-chemistry", lenses: ["builders", "masters"], render: ({ lens }) => <CarbonChains lens={lens} /> },
+    { id: "equilibrium", title: "Equilibrium Seesaw", emoji: "⇌", conceptId: "equilibrium", lenses: ["masters"], render: () => <EquilibriumSeesaw /> },
   ];
   return <WorldShell world="chemistry" tier={tier} region={region} activities={activities} />;
 }

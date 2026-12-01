@@ -90,7 +90,8 @@ export function FloatSink({ lens }: { lens: AgeTier }) {
             <span
               key={`${item.id}-${salty}`}
               className="absolute left-1/2 -translate-x-1/2 text-7xl transition-all duration-1000 ease-in"
-              style={{ top: !dropped ? "4%" : floats ? "28%" : "74%" }}
+              // Floaters sit lower the denser they are (fraction under water = density ÷ liquid density); sinkers rest on the bottom.
+              style={{ top: !dropped ? "4%" : floats ? `${38 - 25 * (1 - density(item) / liquid)}%` : "74%" }}
               aria-hidden
             >
               {item.emoji}

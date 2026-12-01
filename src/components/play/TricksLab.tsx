@@ -8,12 +8,22 @@ import { useReportState } from "@/components/play/WorldShell";
 import { buzz, useSpeak } from "@/components/play/useSpeak";
 import { TrickVisualView } from "@/components/play/TrickVisual";
 import { TrickVideo } from "@/components/play/TrickVideo";
+import { centerInRow } from "@/lib/scroll";
 
 const TO_MASTER = 5;
 const SPRINT_SECONDS = 60;
 
 /** Strip emoji so text-to-speech reads “Floats”, not “up arrow floats”. */
 const plain = (s: string | number) => String(s).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{20E3}]/gu, "").trim();
+
+/** Draws a question that wasn't asked in the last few turns (falls back to a repeat if the trick has very few). */
+function freshQuestion<T extends { prompt: string }>(draw: () => T, recent: string[]): T {
+  let q = draw();
+  for (let i = 0; i < 15 && recent.includes(q.prompt); i++) q = draw();
+  recent.push(q.prompt);
+  if (recent.length > 4) recent.shift();
+  return q;
+}
 
 function promptSize(prompt: string, short: string, medium: string) {
   return prompt.length <= 12 ? short : prompt.length <= 28 ? medium : "text-xl";
@@ -60,24 +70,26 @@ export function TricksLab({ lens, tricks: all, conceptId, title }: { lens: AgeTi
   if (!trick) return <p className="card p-6">No tricks for this lens yet.</p>;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="card space-y-3 p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl font-semibold">🧠 {title}</h3>
-          <span className="chip bg-sun/40 text-xs">⭐ {masteredCount}/{tricks.length}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="card space-y-3 p-3 sm:p-4 lg:self-start">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-display text-lg font-semibold sm:text-xl">🧠 {title}</h3>
+          <span className="chip shrink-0 bg-sun/40 text-xs">⭐ {masteredCount}/{tricks.length}</span>
         </div>
-        <ul className="space-y-1.5 lg:max-h-[36rem] lg:overflow-y-auto lg:pr-1">
+        <ul className="kv-swipe -mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 lg:mx-0 lg:block lg:max-h-[36rem] lg:space-y-1.5 lg:overflow-y-auto lg:px-0 lg:pb-0 lg:pr-1">
           {tricks.map((t) => {
             const n = stats[t.id] ?? 0;
             return (
-              <li key={t.id}>
+              <li key={t.id} className="shrink-0 snap-start">
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
                     setSelectedId(t.id);
                     setSprint(false);
+                    centerInRow(e.currentTarget);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition ${!sprint && t.id === trick.id ? "bg-ink text-white" : "bg-cream hover:bg-sun/30"}`}
+                  aria-pressed={!sprint && t.id === trick.id}
+                  className={`flex w-40 items-center gap-2 rounded-2xl px-3 py-2 text-left transition lg:w-full lg:gap-3 ${!sprint && t.id === trick.id ? "bg-ink text-white" : "bg-cream hover:bg-sun/30"}`}
                 >
                   <span className="text-2xl" aria-hidden>{t.emoji}</span>
                   <span className="flex-1 text-sm font-bold leading-tight">{t.title}</span>
@@ -110,7 +122,7 @@ function TrickCard({ trick, sprouts, onCorrect, progress }: { trick: Trick; spro
 
   return (
     <div className="space-y-5">
-      <section className="card grid gap-5 p-5 md:grid-cols-2">
+      <section className="card grid grid-cols-[minmax(0,1fr)] gap-5 p-4 sm:p-5 md:grid-cols-2">
         <div className="md:sticky md:top-20 md:col-start-2 md:row-start-1 md:self-start">
           <TrickVideo trick={trick} sprouts={sprouts} />
         </div>
@@ -179,6 +191,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
   const [streak, setStreak] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const recent = useRef<string[]>([]);
   const speak = useSpeak();
 
   useEffect(() => {
@@ -186,7 +199,7 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
   }, [result]);
 
   function next() {
-    const nq = trick.make();
+    const nq = freshQuestion(trick.make, recent.current);
     setQ(nq);
     setInput("");
     setResult(null);
@@ -223,10 +236,10 @@ function Practice({ trick, sprouts, onCorrect, progress }: { trick: Trick; sprou
   }
 
   return (
-    <section className="card space-y-4 p-5">
-      <div className="flex items-center justify-between">
+    <section className="card space-y-4 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display text-xl font-semibold">✏️ Your turn</p>
-        <div className="flex gap-2 text-xs font-bold">
+        <div className="flex flex-wrap gap-2 whitespace-nowrap text-xs font-bold">
           <span className="chip bg-cream">🔥 Streak {streak}</span>
           <span className="chip bg-sun/40">{progress >= TO_MASTER ? "⭐ Mastered" : `${progress}/${TO_MASTER} to master`}</span>
         </div>
@@ -327,6 +340,7 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
   const [flash, setFlash] = useState<null | "ok" | "no">(null);
   const [best, setBest] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recent = useRef<string[]>([]);
   const finished = started && left <= 0;
 
   useEffect(() => {
@@ -336,7 +350,11 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
   }, [started, finished]);
 
   function draw() {
-    setCurrent(randomQuestion(tricks));
+    const pick = freshQuestion(() => {
+      const r = randomQuestion(tricks);
+      return { ...r, prompt: r.q.prompt };
+    }, recent.current);
+    setCurrent({ trick: pick.trick, q: pick.q });
     setInput("");
     window.setTimeout(() => inputRef.current?.focus(), 20);
   }
@@ -374,7 +392,7 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
 
   if (!started && !finished) {
     return (
-      <div className="card flex flex-col items-center justify-center gap-4 p-10 text-center">
+      <div className="card flex flex-col items-center justify-center gap-4 p-6 text-center sm:p-10">
         <span className="text-7xl" aria-hidden>⚡</span>
         <p className="font-display text-2xl font-semibold">60 seconds. Every trick. Mixed up.</p>
         <p className="text-sm text-ink-soft">Use the shortcuts to answer as many as you can. Best this session: {best}</p>
@@ -385,7 +403,7 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
 
   if (finished) {
     return (
-      <div className="card animate-pop space-y-4 p-8">
+      <div className="card animate-pop space-y-4 p-5 sm:p-8">
         <p className="text-center font-display text-4xl font-bold">⏱️ {score} correct!</p>
         {missed.length > 0 && (
           <div className="space-y-2">
@@ -408,10 +426,10 @@ function Sprint({ tricks, onCorrect, onDone }: { tricks: Trick[]; onCorrect: (id
   }
 
   return (
-    <div className={`card space-y-4 p-6 transition-colors ${flash === "ok" ? "bg-leaf/10" : flash === "no" ? "bg-berry/10" : ""}`}>
-      <div className="flex items-center justify-between">
-        <span className="chip bg-cream">{current?.trick.emoji} {current?.trick.title}</span>
-        <span className={`font-mono text-2xl font-bold ${left <= 10 ? "text-berry" : ""}`}>⏱ {left}s</span>
+    <div className={`card space-y-4 p-4 transition-colors sm:p-6 ${flash === "ok" ? "bg-leaf/10" : flash === "no" ? "bg-berry/10" : ""}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="chip min-w-0 truncate bg-cream">{current?.trick.emoji} {current?.trick.title}</span>
+        <span className={`shrink-0 font-mono text-2xl font-bold ${left <= 10 ? "text-berry" : ""}`}>⏱ {left}s</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-ink/10">
         <div className="h-full bg-grape transition-all duration-1000" style={{ width: `${(left / SPRINT_SECONDS) * 100}%` }} />
