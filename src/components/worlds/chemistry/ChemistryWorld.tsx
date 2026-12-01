@@ -26,6 +26,8 @@ import { EquilibriumSeesaw } from "./EquilibriumSeesaw";
 import { MetalMine } from "./MetalMine";
 import { AtmosphereMachine } from "./AtmosphereMachine";
 import { useProgress } from "@/components/play/ProgressProvider";
+import { TutorialMode } from "@/components/play/TutorialMode";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export function ChemistryWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   // Compounds discovered in the Reaction Chamber live in the client
@@ -46,6 +48,14 @@ export function ChemistryWorld({ tier, region }: { tier: AgeTier; region: Region
       conceptId: "chemistry-tricks",
       lenses: ["sprouts", "explorers", "builders", "masters"],
       render: ({ lens }) => <TricksLab lens={lens} tricks={CHEMISTRY_TRICKS} conceptId="chemistry-tricks" title="Chemistry tricks" />,
+    },
+    {
+      id: "tutorial-moles",
+      title: "Step-by-Step: Moles",
+      emoji: "⚗️",
+      conceptId: "balancing-equations",
+      lenses: ["masters"],
+      render: () => <TutorialMode tutorial={TUTORIALS["moles-carbon"]} />,
     },
     { id: "sunny-ice", title: "Sunny Ice", emoji: "🧊", conceptId: "states-of-matter", lenses: ["sprouts"], render: () => <SunnyIce /> },
     { id: "dissolve", title: "Dissolve Detective", emoji: "🥄", conceptId: "dissolving", lenses: ["sprouts", "explorers"], render: ({ lens }) => <DissolveLab lens={lens} /> },

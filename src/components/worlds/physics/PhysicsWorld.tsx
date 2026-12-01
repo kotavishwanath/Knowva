@@ -22,6 +22,8 @@ import { PressureLab } from "./PressureLab";
 import { HalfLifeLab } from "./HalfLifeLab";
 import { ElectromagnetLab } from "./ElectromagnetLab";
 import { HeatLab } from "./HeatLab";
+import { TutorialMode } from "@/components/play/TutorialMode";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   const activities: Activity[] = [
@@ -32,6 +34,14 @@ export function PhysicsWorld({ tier, region }: { tier: AgeTier; region: Region }
       conceptId: "physics-tricks",
       lenses: ["sprouts", "explorers", "builders", "masters"],
       render: ({ lens }) => <TricksLab lens={lens} tricks={PHYSICS_TRICKS} conceptId="physics-tricks" title="Physics tricks" />,
+    },
+    {
+      id: "tutorial-pendulum",
+      title: "Step-by-Step: Pendulum Period",
+      emoji: "🕰️",
+      conceptId: "pendulum",
+      lenses: ["masters"],
+      render: () => <TutorialMode tutorial={TUTORIALS["pendulum-period"]} />,
     },
     { id: "drop", title: "Drop It!", emoji: "🪶", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <DropIt /> },
     { id: "tilt", title: "Tilt & Roll", emoji: "⚽", conceptId: "gravity-falling", lenses: ["sprouts"], render: () => <TiltRoll /> },

@@ -28,6 +28,8 @@ import { GraphStudio } from "./GraphStudio";
 import { SnackShop } from "./SnackShop";
 import { PowerLab } from "./PowerLab";
 import { VectorVoyage } from "./VectorVoyage";
+import { TutorialMode } from "@/components/play/TutorialMode";
+import { TUTORIALS } from "@/lib/tutorials";
 
 export function MathsWorld({ tier, region }: { tier: AgeTier; region: Region }) {
   const activities: Activity[] = [
@@ -39,6 +41,14 @@ export function MathsWorld({ tier, region }: { tier: AgeTier; region: Region }) 
       lenses: ["sprouts", "explorers", "builders", "masters"],
       render: ({ lens }) => <TricksLab lens={lens} tricks={MATHS_TRICKS} conceptId="mental-maths-tricks" title="Speed tricks" />,
     },
+    {
+      id: "tutorial-derivative",
+      title: "Step-by-Step: Derivatives",
+      emoji: "📐",
+      conceptId: "quadratic-optimisation",
+      lenses: ["masters"],
+      render: () => <TutorialMode tutorial={TUTORIALS["derivative-x2"]} />,
+    },
     { id: "blocks", title: "Number Blocks", emoji: "🧱", conceptId: "counting-composing", lenses: ["sprouts", "explorers"], render: () => <NumberBlocks /> },
     { id: "count", title: "Count & Feed", emoji: "🐶", conceptId: "counting-to-ten", lenses: ["sprouts"], render: () => <CountFeed /> },
     { id: "sorting", title: "Sorting Party", emoji: "🧺", conceptId: "sorting-matching", lenses: ["sprouts"], render: () => <SortingParty /> },
@@ -49,7 +59,7 @@ export function MathsWorld({ tier, region }: { tier: AgeTier; region: Region }) 
     { id: "patterns", title: "Pattern Train", emoji: "🚂", conceptId: "patterns-sequences", lenses: ["sprouts", "explorers", "builders"], render: ({ lens }) => <PatternTrain lens={lens} /> },
     { id: "clock", title: "Clock Shop", emoji: "🕰️", conceptId: "telling-time", lenses: ["sprouts", "explorers"], render: ({ lens }) => <ClockShop lens={lens} /> },
     { id: "treasure", title: "Treasure Map", emoji: "🗺️", conceptId: "coordinates", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <TreasureMap lens={lens} /> },
-    { id: "pizza", title: "Pizza Party", emoji: "🍕", conceptId: "fractions-sharing", lenses: ["explorers", "builders"], render: ({ lens }) => <PizzaFractions lens={lens} /> },
+    { id: "pizza", title: "Pizza Party", emoji: "🍕", conceptId: "fractions-sharing", lenses: ["explorers", "builders"], render: () => <PizzaFractions lens={lens} /> },
     { id: "symmetry", title: "Mirror Symmetry", emoji: "🦋", conceptId: "symmetry", lenses: ["explorers", "builders"], render: ({ lens }) => <MirrorSymmetry lens={lens} /> },
     { id: "laser", title: "Laser Angles", emoji: "🔦", conceptId: "angles-reflection", lenses: ["builders", "masters"], render: ({ lens }) => <LaserLab lens={lens} /> },
     { id: "discount", title: "Discount Detective", emoji: "🕵️", conceptId: "percentages", lenses: ["builders", "masters"], render: ({ lens, region: r }) => <DiscountDetective lens={lens} region={r} /> },
