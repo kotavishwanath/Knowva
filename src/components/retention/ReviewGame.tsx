@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { submitReview } from "@/app/actions/progress";
 import type { AgeTier } from "@/lib/tiers";
 import { buzz, useSpeak } from "@/components/play/useSpeak";
+import { useProgress } from "@/components/play/ProgressProvider";
 
 export interface ReviewCard {
   conceptId: string;
@@ -27,6 +28,7 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
   const [, startTransition] = useTransition();
   const router = useRouter();
   const speak = useSpeak();
+  const progress = useProgress();
   const sprouts = tier === "sprouts";
 
   const done = idx >= cards.length || left <= 0;
@@ -51,6 +53,13 @@ export function ReviewGame({ cards, tier, practice }: { cards: ReviewCard[]; tie
     if (sprouts) void speak(correct ? "Yes! " + card.why : "Good try! " + card.why);
     startTransition(async () => {
       const res = await submitReview({ conceptId: card.conceptId, correct, practice });
+      if (res.ok) {
+        // Mirror the award locally so the XP and the 3 → 14 → 30-day
+        // schedule show in the hub and /parents even if the server
+        // backup write lands on a different lambda instance.
+        progress.awardXp(res.xp);
+        if (!practice) progress.recordReview(card.conceptId, correct);
+      }
       setScore((s) => ({
         right: s.right + (correct ? 1 : 0),
         xp: s.xp + (res.ok ? res.xp : 0),

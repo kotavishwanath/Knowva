@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireProfile } from "@/lib/session";
-import { getLanguageState, listMastery } from "@/lib/progress";
-import { safe } from "@/lib/safe";
-import { emptyLanguageState } from "@/lib/languages";
 import { isoDate } from "@/lib/spaced-repetition";
 import { TeachTabs } from "@/components/retention/TeachTabs";
 import { LanguageQuest } from "@/components/retention/LanguageQuest";
@@ -32,9 +29,8 @@ export default function LanguagesPage() {
 async function Quest() {
   const profile = await requireProfile();
   await connection();
-  const [state, mastery] = await Promise.all([
-    safe(getLanguageState(profile.id), emptyLanguageState(), "languages"),
-    safe(listMastery(profile.id), [], "mastery"),
-  ]);
-  return <LanguageQuest tier={profile.tier} initial={state} discovered={mastery.map((m) => m.conceptId)} today={isoDate(new Date())} />;
+  // Language state now lives in the client progress store (LanguageQuest
+  // reads and writes it there), so this page no longer waits on a server
+  // read — and /parents always sees the same words, XP and streak.
+  return <LanguageQuest tier={profile.tier} today={isoDate(new Date())} />;
 }

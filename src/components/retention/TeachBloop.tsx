@@ -7,6 +7,7 @@ import { gradeTeaching, type TeachGrade } from "@/app/actions/teach";
 import { WORLD_INFO, type World } from "@/lib/curriculum";
 import type { AgeTier } from "@/lib/tiers";
 import { useMastery } from "@/components/play/MasteryProvider";
+import { useProgress } from "@/components/play/ProgressProvider";
 import { useDictation } from "@/components/play/useDictation";
 import { useSpeak } from "@/components/play/useSpeak";
 import { WordSpark } from "@/components/play/WordSpark";
@@ -15,22 +16,31 @@ interface Option {
   id: string;
   title: string;
   world: World;
-  discovered: boolean;
-  taught: boolean;
 }
 
 export function TeachBloop({ tier, options }: { tier: AgeTier; options: Option[] }) {
   const [conceptId, setConceptId] = useState<string | null>(null);
+  const { state } = useProgress();
   const concept = options.find((o) => o.id === conceptId);
+  // Discovered/taught status comes from the client progress store — the
+  // same store the worlds write to — so Bloop can never say "Not
+  // discovered yet" about something just played.
+  const isDiscovered = (id: string) => !!state.mastery[id];
+  const isTaught = (id: string) => (state.mastery[id]?.level ?? 0) >= 2;
+  const sorted = useMemo(
+    () => [...options].sort((a, b) => Number(isDiscovered(b.id)) - Number(isDiscovered(a.id)) || a.title.localeCompare(b.title)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [options, state.mastery],
+  );
 
   if (!concept) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {options.map((o) => (
+        {sorted.map((o) => (
           <button key={o.id} type="button" onClick={() => setConceptId(o.id)} className="card p-5 text-left transition hover:-translate-y-0.5">
             <span className="text-2xl">{WORLD_INFO[o.world].emoji}</span>
             <p className="mt-1 font-display text-lg font-semibold">{o.title}</p>
-            <p className="text-xs font-bold text-ink-soft">{o.taught ? "🎓 Taught" : o.discovered ? "💡 Discovered — ready to teach" : "Not discovered yet"}</p>
+            <p className="text-xs font-bold text-ink-soft">{isTaught(o.id) ? "🎓 Taught" : isDiscovered(o.id) ? "💡 Discovered — ready to teach" : "Not discovered yet"}</p>
           </button>
         ))}
       </div>
@@ -48,6 +58,7 @@ function Lesson({ tier, concept, onBack }: { tier: AgeTier; concept: Option; onB
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [grading, startGrading] = useTransition();
   const { notify } = useMastery();
+  const progress = useProgress();
   const speak = useSpeak();
   const spoken = useRef<string | null>(null);
   const busy = status === "submitted" || status === "streaming";
@@ -81,7 +92,12 @@ function Lesson({ tier, concept, onBack }: { tier: AgeTier; concept: Option; onB
         return;
       }
       setGrade(res.grade);
-      if (res.grade.passed) notify(`You taught Bloop: ${concept.title}!`, res.grade.praise, res.grade.xp);
+      if (res.grade.passed) {
+        // Record the teaching locally so the topic shows "Taught" in the
+        // list and on /parents even if the server backup write fails.
+        progress.markTaught(concept.id);
+        notify(`You taught Bloop: ${concept.title}!`, res.grade.praise, res.grade.xp);
+      }
     });
   }
 

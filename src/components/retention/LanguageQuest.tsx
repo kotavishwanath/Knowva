@@ -8,29 +8,41 @@ import type { AgeTier } from "@/lib/tiers";
 import { buzz } from "@/components/play/useSpeak";
 import { useDictation } from "@/components/play/useDictation";
 import { useMastery } from "@/components/play/MasteryProvider";
+import { useProgress } from "@/components/play/ProgressProvider";
 import { rememberLearningLang, speakIn } from "@/components/play/speakIn";
 import { SpeakButton, SpeakerIcon } from "@/components/play/SpeakButton";
 
 const ZIGZAG = [0, 48, 72, 48, 0, -48, -72, -48];
 
 /** Duolingo-style language learning with Bloop: a path of topic packs, short lessons, streaks and spaced review. */
-export function LanguageQuest({ tier, initial, discovered, today }: { tier: AgeTier; initial: LanguageState; discovered: string[]; today: string }) {
-  const [state, setState] = useState(initial);
-  const [lang, setLang] = useState<Lang>(initial.target ?? "de");
+export function LanguageQuest({ tier, today }: { tier: AgeTier; today: string }) {
+  const progress = useProgress();
+  // Language state lives in the client progress store — the same store
+  // /parents reads — so words, XP and streaks can never disagree with it.
+  const [state, setState] = useState(() => progress.state.languages);
+  const [lang, setLang] = useState<Lang>(progress.state.languages.target ?? "de");
   const [lesson, setLesson] = useState<{ pack: Pack | null; plan: Exercise[] } | null>(null);
   const dictation = useDictation(() => {}, LANG_INFO[lang].voice);
   const young = tier === "sprouts";
   const prog = state.langs[lang];
   const due = dueWords(state, lang, today).length;
   const streakAlive = state.streak.last !== null && state.streak.count > 0;
+  const discovered = Object.keys(progress.state.mastery);
   const recommended = new Set(PACKS.filter((p) => p.concepts.some((c) => discovered.includes(c))).map((p) => p.id));
   const order = [PACKS[0], ...PACKS.slice(1).filter((p) => recommended.has(p.id)), ...PACKS.slice(1).filter((p) => !recommended.has(p.id))];
   const nextUp = order.find((p) => (prog?.crowns[p.id] ?? 0) === 0) ?? order[0];
+
+  // Keep the path in sync with the store (e.g. a lesson finished in this
+  // tab, or progress changed in another tab) whenever no lesson is open.
+  useEffect(() => {
+    if (!lesson) setState(progress.state.languages);
+  }, [progress.state.languages, lesson]);
 
   function pickLang(l: Lang) {
     setLang(l);
     rememberLearningLang(l);
     speakIn(LANG_INFO[l].hello, l);
+    progress.setLanguages({ ...progress.state.languages, target: l });
     void setTargetLanguage(l);
   }
 
@@ -170,6 +182,7 @@ function LessonRunner({ lang, pack, plan, young, onExit }: { lang: Lang; pack: P
   const [done, setDone] = useState<null | { xp: number; state: LanguageState | null }>(null);
   const [saving, startSaving] = useTransition();
   const { notify } = useMastery();
+  const progress = useProgress();
   const info = LANG_INFO[lang];
   const ex = queue[idx];
   const say = (text: string, slow = false) => speakIn(text, lang, slow);
@@ -226,6 +239,9 @@ function LessonRunner({ lang, pack, plan, young, onExit }: { lang: Lang; pack: P
         results: finalResults.slice(0, 80),
       });
       const xp = res.ok ? res.xp : 0;
+      // Save the words, crowns and streak locally so /parents sees them
+      // immediately — the lesson XP itself is awarded by notify below.
+      if (res.ok) progress.setLanguages(res.state);
       setDone({ xp, state: res.ok ? res.state : null });
       if (res.ok && res.passed) notify(`${info.flag} Lesson complete!`, `${info.cheer} You practised ${new Set(finalResults.map((r) => r.wordId)).size} ${info.name} words.`, xp);
     });
@@ -279,7 +295,7 @@ function LessonRunner({ lang, pack, plan, young, onExit }: { lang: Lang; pack: P
   }
 
   if (!ex) return null;
-  const progress = (idx / queue.length) * 100;
+  const progressBar = (idx / queue.length) * 100;
   const bloop: Record<Exercise["kind"], string> = {
     intro: "New word! Listen and say it with me 👂",
     choose: ex.kind === "choose" && ex.prompt === "en" ? `How do you say this in ${info.name}?` : "What does this mean?",
@@ -295,8 +311,8 @@ function LessonRunner({ lang, pack, plan, young, onExit }: { lang: Lang; pack: P
     <div className="card mx-auto max-w-2xl space-y-5 p-4 sm:p-6">
       <div className="flex items-center gap-3">
         <button type="button" onClick={() => onExit(null)} className="grid size-10 shrink-0 place-items-center rounded-full bg-cream text-lg" aria-label="Quit lesson">✕</button>
-        <div className="h-4 flex-1 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-leaf transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="h-4 flex-1 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuenow={Math.round(progressBar)} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full rounded-full bg-leaf transition-all duration-500" style={{ width: `${progressBar}%` }} />
         </div>
         {Number.isFinite(hearts) && <span className="shrink-0 font-bold text-berry" aria-label={`${hearts} hearts left`}>❤️ {hearts}</span>}
       </div>

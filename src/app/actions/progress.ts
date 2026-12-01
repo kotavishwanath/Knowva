@@ -16,7 +16,14 @@ export interface CelebrateResult {
   bigIdea?: string;
 }
 
-/** Called when a child reaches an activity's “Aha!” moment. */
+/**
+ * Called when a child reaches an activity's “Aha!” moment.
+ * This is now only a server-side backup (leaderboard / Daily 60): the
+ * learner's toast and XP are decided by the client progress store first,
+ * so this action must never claim success when the write failed — it used
+ * to return ok: true with isNew: true (and +50 XP) even when the write
+ * threw, which is how toasts over-promised XP that was never saved.
+ */
 export async function celebrateConcept(conceptId: string): Promise<CelebrateResult> {
   const profile = await getProfile();
   if (!profile || !isConceptId(conceptId)) return { ok: false, isNew: false, xp: 0 };
@@ -24,22 +31,22 @@ export async function celebrateConcept(conceptId: string): Promise<CelebrateResu
   if (!limit.ok) return { ok: false, isNew: false, xp: 0 };
 
   const concept = getConcept(conceptId)!;
-  let isNew = true;
   try {
     await ensureLearnerRow(profile);
-    isNew = await recordConceptDiscovery(profile, conceptId);
+    const isNew = await recordConceptDiscovery(profile, conceptId);
     if (isNew) await addXp(profile, XP.discover);
+    return {
+      ok: true,
+      isNew,
+      xp: isNew ? XP.discover : 0,
+      title: concept.title,
+      formula: concept.formula,
+      bigIdea: concept.bigIdea,
+    };
   } catch (err) {
     console.error("[celebrateConcept]", err);
+    return { ok: false, isNew: false, xp: 0, title: concept.title, formula: concept.formula, bigIdea: concept.bigIdea };
   }
-  return {
-    ok: true,
-    isNew,
-    xp: isNew ? XP.discover : 0,
-    title: concept.title,
-    formula: concept.formula,
-    bigIdea: concept.bigIdea,
-  };
 }
 
 const reviewSchema = z.object({ conceptId: z.string().max(64), correct: z.boolean(), practice: z.boolean().optional() });

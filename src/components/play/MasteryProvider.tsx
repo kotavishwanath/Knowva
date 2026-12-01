@@ -2,6 +2,8 @@
 
 import { createContext, use, useCallback, useRef, useState, type ReactNode } from "react";
 import { celebrateConcept, type CelebrateResult } from "@/app/actions/progress";
+import { getConcept } from "@/lib/curriculum";
+import { useProgress } from "./ProgressProvider";
 
 interface Toast extends CelebrateResult {
   key: number;
@@ -26,6 +28,7 @@ export function MasteryProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const celebrated = useRef(new Set<string>());
   const counter = useRef(0);
+  const progress = useProgress();
 
   const push = useCallback((toast: Omit<Toast, "key">) => {
     const key = ++counter.current;
@@ -39,20 +42,35 @@ export function MasteryProvider({ children }: { children: ReactNode }) {
   const celebrate = useCallback(
     (conceptId: string) => {
       if (celebrated.current.has(conceptId)) return;
+      const concept = getConcept(conceptId);
+      if (!concept) return;
       celebrated.current.add(conceptId);
       navigator.vibrate?.([30, 40, 60]);
-      celebrateConcept(conceptId)
-        .then((res) => {
-          if (res.ok) push(res);
-        })
-        .catch(() => celebrated.current.delete(conceptId));
+      // Award locally FIRST, so the toast can only ever show XP that is
+      // already saved. The server call below is a fire-and-forget backup
+      // for the leaderboard and Daily 60 — it never decides the toast.
+      const res = progress.discover(conceptId);
+      push({
+        ok: true,
+        isNew: res.isNew,
+        xp: res.xp,
+        title: concept.title,
+        formula: concept.formula,
+        bigIdea: concept.bigIdea,
+      });
+      void celebrateConcept(conceptId).catch(() => {});
     },
-    [push],
+    [push, progress],
   );
 
   const notify = useCallback(
-    (title: string, body?: string, xp = 0) => push({ ok: true, isNew: true, xp, title, bigIdea: body }),
-    [push],
+    (title: string, body?: string, xp = 0) => {
+      // Save the XP before showing the toast — a toast must never promise
+      // XP that isn't already in the progress store.
+      const awarded = progress.awardXp(xp);
+      push({ ok: true, isNew: true, xp: awarded, title, bigIdea: body });
+    },
+    [push, progress],
   );
 
   return (

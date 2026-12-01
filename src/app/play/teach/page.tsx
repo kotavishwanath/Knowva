@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireProfile } from "@/lib/session";
-import { listMastery } from "@/lib/progress";
-import { safe } from "@/lib/safe";
 import { CONCEPTS, type Concept } from "@/lib/curriculum";
 import { TeachBloop } from "@/components/retention/TeachBloop";
 import { TeachTabs } from "@/components/retention/TeachTabs";
@@ -29,12 +27,12 @@ export default function TeachPage() {
 
 async function Teach() {
   const profile = await requireProfile();
-  const mastery = await safe(listMastery(profile.id), [], "mastery");
-  const discovered = new Map(mastery.map((m) => [m.conceptId, m.level]));
+  // Discovered/taught status now comes from the client progress store
+  // inside TeachBloop, so this page no longer waits on a server read —
+  // Bloop can never show "Not discovered yet" for something just played.
   const options = (CONCEPTS as readonly Concept[])
-    .filter((c) => discovered.has(c.id) || c.tiers.includes(profile.tier))
-    .map((c) => ({ id: c.id, title: c.title, world: c.world, discovered: discovered.has(c.id), taught: (discovered.get(c.id) ?? 0) >= 2 }))
-    .sort((a, b) => Number(b.discovered) - Number(a.discovered));
+    .filter((c) => c.tiers.includes(profile.tier))
+    .map((c) => ({ id: c.id, title: c.title, world: c.world }));
 
   return <TeachBloop tier={profile.tier} options={options} />;
 }
