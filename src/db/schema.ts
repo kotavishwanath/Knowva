@@ -102,6 +102,16 @@ export interface SnapBreakdown {
   physics: string;
   chemistry: string;
   tryThis: string;
+  // Deeper AI analysis (older snaps and the built-in examples may not have these).
+  question?: string;
+  answer?: string;
+  alsoCouldBe?: string;
+  summary?: string;
+  howItWorks?: string[];
+  numbers?: { label: string; value: string }[];
+  safety?: string;
+  funFact?: string;
+  questions?: string[];
 }
 
 /** “Snap & Ask” scans of real-world objects. */

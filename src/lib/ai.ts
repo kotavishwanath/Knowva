@@ -1,19 +1,65 @@
 import "server-only";
 import { google } from "@ai-sdk/google";
+import { groq } from "@ai-sdk/groq";
 import { openai } from "@ai-sdk/openai";
-import type { LanguageModel } from "ai";
+import { defaultSettingsMiddleware, wrapLanguageModel, type LanguageModel } from "ai";
 import { TIERS, type AgeTier } from "./tiers";
 import type { Concept } from "./curriculum";
 
-/** Prefers Gemini, falls back to OpenAI, or `null` → scripted offline mode. */
+type ProviderId = "groq" | "openai" | "google";
+
+const PROVIDERS: Record<ProviderId, () => LanguageModel | null> = {
+  // Free tier, sees photos, very fast. Qwen's "thinking" is off by default for snappy replies (NOVA_GROQ_REASONING=default turns it on).
+  groq: () => {
+    if (!process.env.GROQ_API_KEY) return null;
+    const id = process.env.NOVA_GROQ_MODEL || "qwen/qwen3.8-27b";
+    const reasoningEffort = process.env.NOVA_GROQ_REASONING || (/qwen/i.test(id) ? "none" : "");
+    if (!reasoningEffort) return groq(id);
+    return wrapLanguageModel({
+      model: groq(id),
+      middleware: defaultSettingsMiddleware({ settings: { providerOptions: { groq: { reasoningEffort } } } }),
+    });
+  },
+  openai: () => (process.env.OPENAI_API_KEY ? openai(process.env.NOVA_OPENAI_MODEL || "gpt-6-luna") : null),
+  // Note: the Gemini API terms don't allow apps used by under-18s, so Groq/OpenAI come first for Knowva.
+  google: () => (process.env.GOOGLE_GENERATIVE_AI_API_KEY ? google(process.env.NOVA_GOOGLE_MODEL || "gemini-3.5-flash") : null),
+};
+
+/** Every configured model, best first. Override the order with e.g. NOVA_PROVIDERS="openai,groq". */
+export function getNovaModels(): { provider: ProviderId; model: LanguageModel }[] {
+  const custom = (process.env.NOVA_PROVIDERS ?? "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p): p is ProviderId => p in PROVIDERS);
+  const order: ProviderId[] = [...new Set([...custom, "groq", "openai", "google"] as ProviderId[])];
+  return order.flatMap((provider) => {
+    const model = PROVIDERS[provider]();
+    return model ? [{ provider, model }] : [];
+  });
+}
+
+/** The preferred model, or `null` → scripted offline mode. */
 export function getNovaModel(): LanguageModel | null {
-  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return google(process.env.NOVA_GOOGLE_MODEL || "gemini-3.5-flash");
+  return getNovaModels()[0]?.model ?? null;
+}
+
+/**
+ * Runs `task` with each configured model in turn until one succeeds, so a busy free tier
+ * (rate limit, outage, odd reply) falls through to the next provider instead of failing.
+ */
+export async function withAnyNovaModel<T>(task: (model: LanguageModel) => Promise<T>): Promise<T> {
+  const models = getNovaModels();
+  if (!models.length) throw new Error("No AI provider configured");
+  let lastError: unknown;
+  for (const { provider, model } of models) {
+    try {
+      return await task(model);
+    } catch (err) {
+      lastError = err;
+      console.error(`[nova:${provider}]`, err instanceof Error ? err.message : err);
+    }
   }
-  if (process.env.OPENAI_API_KEY) {
-    return openai(process.env.NOVA_OPENAI_MODEL || "gpt-4.1-mini");
-  }
-  return null;
+  throw lastError;
 }
 
 export function getSpeechModel() {
