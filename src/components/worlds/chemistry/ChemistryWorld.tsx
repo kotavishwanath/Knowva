@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo } from "react";
 import { WorldShell, type Activity } from "@/components/play/WorldShell";
 import type { AgeTier } from "@/lib/tiers";
 import type { Region } from "@/lib/regions";
@@ -25,10 +25,19 @@ import { CarbonChains } from "./CarbonChains";
 import { EquilibriumSeesaw } from "./EquilibriumSeesaw";
 import { MetalMine } from "./MetalMine";
 import { AtmosphereMachine } from "./AtmosphereMachine";
+import { useProgress } from "@/components/play/ProgressProvider";
+import { TutorialMode } from "@/components/play/TutorialMode";
+import { TUTORIALS } from "@/lib/tutorials";
 
-export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; region: Region; discoveries: string[] }) {
-  const [discovered, setDiscovered] = useState<Set<string>>(() => new Set(discoveries));
-  const onDiscover = (id: string) => setDiscovered((d) => (d.has(id) ? d : new Set(d).add(id)));
+export function ChemistryWorld({ tier, region }: { tier: AgeTier; region: Region }) {
+  // Compounds discovered in the Reaction Chamber live in the client
+  // progress store now — the same store the hub and /parents read — so a
+  // compound found here is still found after navigating away and back.
+  const progress = useProgress();
+  const discovered = useMemo(() => new Set(Object.keys(progress.state.compounds)), [progress.state.compounds]);
+  const onDiscover = (id: string) => {
+    progress.recordCompound(id);
+  };
   const chamber = (lens: AgeTier) => <ReactionChamber lens={lens} discovered={discovered} onDiscover={onDiscover} />;
 
   const activities: Activity[] = [
@@ -39,6 +48,14 @@ export function ChemistryWorld({ tier, region, discoveries }: { tier: AgeTier; r
       conceptId: "chemistry-tricks",
       lenses: ["sprouts", "explorers", "builders", "masters"],
       render: ({ lens }) => <TricksLab lens={lens} tricks={CHEMISTRY_TRICKS} conceptId="chemistry-tricks" title="Chemistry tricks" />,
+    },
+    {
+      id: "tutorial-moles",
+      title: "Step-by-Step: Moles",
+      emoji: "⚗️",
+      conceptId: "balancing-equations",
+      lenses: ["masters"],
+      render: () => <TutorialMode tutorial={TUTORIALS["moles-carbon"]} />,
     },
     { id: "sunny-ice", title: "Sunny Ice", emoji: "🧊", conceptId: "states-of-matter", lenses: ["sprouts"], render: () => <SunnyIce /> },
     { id: "dissolve", title: "Dissolve Detective", emoji: "🥄", conceptId: "dissolving", lenses: ["sprouts", "explorers"], render: ({ lens }) => <DissolveLab lens={lens} /> },

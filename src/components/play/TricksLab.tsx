@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AgeTier } from "@/lib/tiers";
 import { checkAnswer, randomQuestion, tricksFor, type Trick, type TrickQuestion } from "@/lib/tricks";
 import { useMastery } from "@/components/play/MasteryProvider";
+import { useProgress } from "@/components/play/ProgressProvider";
 import { useReportState } from "@/components/play/WorldShell";
 import { buzz, useSpeak } from "@/components/play/useSpeak";
 import { TrickVisualView } from "@/components/play/TrickVisual";
@@ -41,7 +42,10 @@ function choiceLayout(choices: string[], sprouts: boolean) {
 export function TricksLab({ lens, tricks: all, conceptId, title }: { lens: AgeTier; tricks: readonly Trick[]; conceptId: string; title: string }) {
   const tricks = tricksFor(all, lens);
   const [selectedId, setSelectedId] = useState(tricks[0]?.id);
-  const [stats, setStats] = useState<Record<string, number>>({});
+  // Practice counts live in the client progress store now — they used to
+  // be plain useState, so leaving a trick (or the world) reset them to 0.
+  const progress = useProgress();
+  const stats = progress.state.tricks;
   const [sprint, setSprint] = useState(false);
   const { celebrate, notify } = useMastery();
   const report = useReportState();
@@ -56,13 +60,11 @@ export function TricksLab({ lens, tricks: all, conceptId, title }: { lens: AgeTi
   }, [title, lens, sprint, trick, masteredCount, tricks.length, report]);
 
   function recordCorrect(id: string) {
-    const next = (stats[id] ?? 0) + 1;
-    const updated = { ...stats, [id]: next };
-    setStats(updated);
+    const next = progress.recordTrick(id);
     if (next === TO_MASTER) {
       const t = tricks.find((x) => x.id === id);
       notify(`⭐ Trick mastered: ${t?.title}`, t?.rule);
-      const count = tricks.filter((x) => (updated[x.id] ?? 0) >= TO_MASTER).length;
+      const count = tricks.filter((x) => (x.id === id ? next : (stats[x.id] ?? 0)) >= TO_MASTER).length;
       if (count >= Math.min(3, tricks.length)) celebrate(conceptId);
     }
   }
