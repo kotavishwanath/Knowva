@@ -89,22 +89,22 @@ export function useProgress(): ProgressApi {
   return ctx;
 }
 
-export function ProgressProvider({ learnerId: id, children }: { learnerId: string | null; children: ReactNode }) {
-  // Bind before children render so their first snapshot is this learner's.
-  if (typeof window !== "undefined") bindLearner(id);
+export function ProgressProvider({ learnerId: id, children }: { learnerId?: string | null; children: ReactNode }) {
+  // Bind before children render so their first snapshot is this learner's
+  // (when the id isn't known yet, <ProgressLearner> binds it later).
+  if (id !== undefined && typeof window !== "undefined") bindLearner(id);
 
   // Keep other tabs in sync: a write in another tab re-reads here.
   useEffect(() => {
-    if (!id) return;
     const onStorage = (e: StorageEvent) => {
-      if (e.key === progressKey(id)) {
-        current = loadClientProgress(id);
+      if (learnerId && e.key === progressKey(learnerId)) {
+        current = loadClientProgress(learnerId);
         emit();
       }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [id]);
+  }, []);
 
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -124,4 +124,13 @@ export function ProgressProvider({ learnerId: id, children }: { learnerId: strin
   );
 
   return <ProgressContext value={api}>{children}</ProgressContext>;
+}
+
+/**
+ * Binds the store to a learner that is resolved later — e.g. from the cookie inside a
+ * <Suspense> boundary — so reading the cookie never blocks prerendering the page shell.
+ */
+export function ProgressLearner({ id }: { id: string | null }) {
+  useEffect(() => bindLearner(id), [id]);
+  return null;
 }

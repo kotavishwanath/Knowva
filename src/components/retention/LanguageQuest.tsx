@@ -19,8 +19,11 @@ export function LanguageQuest({ tier, today }: { tier: AgeTier; today: string })
   const progress = useProgress();
   // Language state lives in the client progress store — the same store
   // /parents reads — so words, XP and streaks can never disagree with it.
-  const [state, setState] = useState(() => progress.state.languages);
-  const [lang, setLang] = useState<Lang>(progress.state.languages.target ?? "de");
+  // Reading it directly (not copying it) keeps the path in sync after a lesson,
+  // in other tabs, and once the store loads after hydration.
+  const state = progress.state.languages;
+  const [picked, setPicked] = useState<Lang | null>(null);
+  const lang: Lang = picked ?? state.target ?? "de";
   const [lesson, setLesson] = useState<{ pack: Pack | null; plan: Exercise[] } | null>(null);
   const dictation = useDictation(() => {}, LANG_INFO[lang].voice);
   const young = tier === "sprouts";
@@ -32,14 +35,8 @@ export function LanguageQuest({ tier, today }: { tier: AgeTier; today: string })
   const order = [PACKS[0], ...PACKS.slice(1).filter((p) => recommended.has(p.id)), ...PACKS.slice(1).filter((p) => !recommended.has(p.id))];
   const nextUp = order.find((p) => (prog?.crowns[p.id] ?? 0) === 0) ?? order[0];
 
-  // Keep the path in sync with the store (e.g. a lesson finished in this
-  // tab, or progress changed in another tab) whenever no lesson is open.
-  useEffect(() => {
-    if (!lesson) setState(progress.state.languages);
-  }, [progress.state.languages, lesson]);
-
   function pickLang(l: Lang) {
-    setLang(l);
+    setPicked(l);
     rememberLearningLang(l);
     speakIn(LANG_INFO[l].hello, l);
     progress.setLanguages({ ...progress.state.languages, target: l });
@@ -60,10 +57,8 @@ export function LanguageQuest({ tier, today }: { tier: AgeTier; today: string })
         pack={lesson.pack}
         plan={lesson.plan}
         young={young}
-        onExit={(next) => {
-          if (next) setState(next);
-          setLesson(null);
-        }}
+        // The lesson saves its words, crowns and streak to the progress store itself.
+        onExit={() => setLesson(null)}
       />
     );
   }

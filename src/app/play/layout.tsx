@@ -1,15 +1,17 @@
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/site/Logo";
 import { MasteryProvider } from "@/components/play/MasteryProvider";
-import { ProgressProvider } from "@/components/play/ProgressProvider";
+import { ProgressLearner, ProgressProvider } from "@/components/play/ProgressProvider";
 import { LearnerBadge } from "@/components/play/LearnerBadge";
 import { PlayNav, PlayNavFallback } from "@/components/play/PlayNav";
 import { getProfile } from "@/lib/session";
 
-export default async function PlayLayout({ children }: { children: ReactNode }) {
-  const profile = await getProfile();
+export default function PlayLayout({ children }: { children: ReactNode }) {
   return (
-    <ProgressProvider learnerId={profile?.id ?? null}>
+    <ProgressProvider>
+      <Suspense fallback={null}>
+        <BindLearner />
+      </Suspense>
       <MasteryProvider>
         <header className="sticky top-0 z-30 border-b-2 border-ink/10 bg-cream/85 backdrop-blur" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:py-3">
@@ -31,4 +33,10 @@ export default async function PlayLayout({ children }: { children: ReactNode }) 
       </MasteryProvider>
     </ProgressProvider>
   );
+}
+
+/** Reads the learner cookie inside <Suspense>, so the /play shell can still be prerendered. */
+async function BindLearner() {
+  const profile = await getProfile();
+  return <ProgressLearner id={profile?.id ?? null} />;
 }

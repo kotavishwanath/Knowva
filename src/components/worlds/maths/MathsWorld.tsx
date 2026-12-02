@@ -59,7 +59,7 @@ export function MathsWorld({ tier, region }: { tier: AgeTier; region: Region }) 
     { id: "patterns", title: "Pattern Train", emoji: "🚂", conceptId: "patterns-sequences", lenses: ["sprouts", "explorers", "builders"], render: ({ lens }) => <PatternTrain lens={lens} /> },
     { id: "clock", title: "Clock Shop", emoji: "🕰️", conceptId: "telling-time", lenses: ["sprouts", "explorers"], render: ({ lens }) => <ClockShop lens={lens} /> },
     { id: "treasure", title: "Treasure Map", emoji: "🗺️", conceptId: "coordinates", lenses: ["explorers", "builders", "masters"], render: ({ lens }) => <TreasureMap lens={lens} /> },
-    { id: "pizza", title: "Pizza Party", emoji: "🍕", conceptId: "fractions-sharing", lenses: ["explorers", "builders"], render: () => <PizzaFractions lens={lens} /> },
+    { id: "pizza", title: "Pizza Party", emoji: "🍕", conceptId: "fractions-sharing", lenses: ["explorers", "builders"], render: ({ lens }) => <PizzaFractions lens={lens} /> },
     { id: "symmetry", title: "Mirror Symmetry", emoji: "🦋", conceptId: "symmetry", lenses: ["explorers", "builders"], render: ({ lens }) => <MirrorSymmetry lens={lens} /> },
     { id: "laser", title: "Laser Angles", emoji: "🔦", conceptId: "angles-reflection", lenses: ["builders", "masters"], render: ({ lens }) => <LaserLab lens={lens} /> },
     { id: "discount", title: "Discount Detective", emoji: "🕵️", conceptId: "percentages", lenses: ["builders", "masters"], render: ({ lens, region: r }) => <DiscountDetective lens={lens} region={r} /> },

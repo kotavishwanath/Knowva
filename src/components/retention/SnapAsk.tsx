@@ -126,7 +126,7 @@ export function SnapAsk({ aiReady }: { aiReady: boolean }) {
   const asking = question.trim().length > 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <div className="space-y-4">
         <div className="card flex flex-col items-center gap-4 p-5 text-center sm:p-6">
           {preview ? (
